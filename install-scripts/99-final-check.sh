@@ -21,11 +21,24 @@ check_pkg() {
     fi
 }
 
-for p in noctalia hyprland tuigreet xdg-desktop-portal-hyprland greetd foot network-manager brightnessctl wl-clipboard; do
+GREETER="${GREETER:-noctalia}"
+GREET_PKGS="greetd xdg-desktop-portal-hyprland"
+if [ "$GREETER" = "noctalia" ]; then
+    GREET_PKGS="$GREET_PKGS noctalia-greeter accountsservice"
+else
+    GREET_PKGS="$GREET_PKGS tuigreet"
+fi
+for p in noctalia hyprland $GREET_PKGS foot network-manager brightnessctl wl-clipboard; do
     check_pkg "$p"
 done
 
-for b in Hyprland noctalia tuigreet foot hyprlock hypridle nmcli brightnessctl; do
+GREET_BINS="Hyprland"
+if [ "$GREETER" = "noctalia" ]; then
+    GREET_BINS="$GREET_BINS noctalia-greeter-session"
+else
+    GREET_BINS="$GREET_BINS tuigreet"
+fi
+for b in $GREET_BINS noctalia foot hyprlock hypridle nmcli brightnessctl; do
     if command -v "$b" >/dev/null 2>&1; then
         echo "[OK] bin $b: $(command -v "$b")"
     else
@@ -91,7 +104,29 @@ else
     fi
 fi
 
-echo "Greetd: $(systemctl is-enabled greetd 2>&1 || echo 'no habilitado')"
+echo "Greetd: $(systemctl is-enabled greetd 2>&1 || echo 'no habilitado') (GREETER=$GREETER)"
+if [ "$GREETER" = "noctalia" ]; then
+    if systemctl cat greetd 2>/dev/null | grep -q "noctalia-greeter.toml"; then
+        echo "[OK] greetd usa noctalia-greeter.toml"
+    else
+        echo "[FALTA] greetd no apunta a noctalia-greeter.toml (re-ejecuta 60-greetd)"
+    fi
+    if [ -f /var/lib/noctalia-greeter/greeter.toml ]; then
+        echo "[OK] /var/lib/noctalia-greeter/greeter.toml"
+    else
+        echo "[FALTA] greeter.toml ausente (re-ejecuta 60-greetd)"
+    fi
+    if noctalia-greeter sessions 2>/dev/null | grep -qi "hyprland"; then
+        echo "[OK] noctalia-greeter sessions lista Hyprland"
+    else
+        echo "[FALTA] sesiones Hyprland no visibles para el greeter"
+    fi
+    if [ -f /var/lib/noctalia-greeter/wallpaper.jpg ] || [ -f /var/lib/noctalia-greeter/wallpaper.webp ]; then
+        echo "[OK] wallpaper del login sincronizado"
+    else
+        echo "[INFO] login sin sync aún: tras el primer login ejecuta ~/.config/hypr/greeter-sync-apply.sh"
+    fi
+fi
 echo "auto-timezone.timer (user $REAL_USER): $(sudo -u "$REAL_USER" env HOME="$USER_HOME" systemctl --user is-enabled auto-timezone.timer 2>&1 || echo 'no habilitado/sin sesión')"
 
 # Llavero: PAM solo auto-desbloquea el llavero `login` (misma clave que el login).

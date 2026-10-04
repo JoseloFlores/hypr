@@ -47,6 +47,11 @@ if [ -f "$SCRIPT_DIR/../noctalia/capture-apply.sh" ]; then
     sudo -u "$REAL_USER" env HOME="$USER_HOME" cp -f "$SCRIPT_DIR/../noctalia/capture-apply.sh" "$DOTS_CONF/hypr/capture-apply.sh"
     chmod +x "$DOTS_CONF/hypr/capture-apply.sh" 2>/dev/null || true
 fi
+# Primer Sync del login Noctalia Greeter (se ejecuta tras el primer login).
+if [ -f "$SCRIPT_DIR/../noctalia/greeter-sync-apply.sh" ]; then
+    sudo -u "$REAL_USER" env HOME="$USER_HOME" cp -f "$SCRIPT_DIR/../noctalia/greeter-sync-apply.sh" "$DOTS_CONF/hypr/greeter-sync-apply.sh"
+    chmod +x "$DOTS_CONF/hypr/greeter-sync-apply.sh" 2>/dev/null || true
+fi
 # Parche wf-recorder del plugin region-recorder (lo aplica noctalia-plugins-apply.sh;
 # se versiona aquí porque el caché materialized de Noctalia se regenera en cada install).
 if [ -d "$SCRIPT_DIR/../noctalia/plugins" ]; then

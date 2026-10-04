@@ -99,6 +99,19 @@ noctalia msg wallpaper-random  # fondo aleatorio
 noctalia msg wallpaper-set /ruta/a/img.jpg
 ```
 
+## Login (noctalia-greeter)
+
+El login es gráfico y copia tu wallpaper/paleta/monitores:
+
+```bash
+~/.config/hypr/greeter-sync-apply.sh  # (en este repo: noctalia/greeter-sync-apply.sh) primer Sync tras instalar
+noctalia msg greeter-sync             # re-sincronizar manual
+```
+
+Auto-sync permanente: `SUPER+comma` → **Settings → Security → Noctalia Greeter** → activar `Auto-Sync Greeter`.
+Login sin contraseña en cada sync: `sudo noctalia-greeter passwordless-sync enable $USER` (ya lo hace `60-greetd.sh`).
+Fallback texto: `GREETER=tuigreet` en el preset (`/etc/greetd/config.toml.bak-tuigreet`).
+
 ## Ojo: template builtin `foot` de Noctalia
 
 No actives el builtin `foot` (Settings → Templates):

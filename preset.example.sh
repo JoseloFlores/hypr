@@ -12,6 +12,8 @@ BASE="ON"
 HYPR="ON"
 FONTS="ON"
 GREETD="ON"
+# Login gráfico: "noctalia" (default, con fallback tuigreet) | "tuigreet" (solo texto)
+GREETER="noctalia"
 DOTS="ON"
 NOCTALIA="ON"
 # Plugins Noctalia del repo (region-recorder + parche wf-recorder). OFF = solo base.

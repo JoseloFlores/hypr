@@ -29,7 +29,7 @@ Instalador **modular y seguro**: 12 pasitos re-ejecutables en `install-scripts/`
 - **Archivos y confort**: Thunar + automontaje (`udiskie`), keyring, polkit, Bluetooth (BlueZ), portapapeles persistente (`cliphist`)
 - **Capturas y vídeo fáciles**: `grim + slurp | swappy` y `wf-recorder` con toggle, todo a `~/Pictures/Capturas`
 - **Tu PC, detectado solo**: microcode Intel/AMD, aceleración VA-API según tu GPU, firmware y brillo con `brightnessctl`
-- **Login limpio**: `greetd + tuigreet` en `tty1`
+- **Login limpio**: `greetd + noctalia-greeter` gráfico (sync con tu wallpaper; `GREETER=tuigreet` = texto de respaldo en `tty1`)
 
 ---
 
@@ -99,13 +99,13 @@ sudo ./install-scripts/70-dots.sh                 # un módulo suelto, cualquier
 
 | Módulo | ¿Qué hace por ti? |
 |---|---|
-| `10-repos` | Deja APT fino + backports |
+| `10-repos` | Deja APT fino + backports + repo Noctalia + pin para `noctalia-greeter` |
 | `20-drivers` | Microcode, Mesa/VA-API según tu GPU, firmware |
 | `30-base` | Apps del día a día: Thunar, `imv` + `mpv`, Firefox, Foot, capturas, Bluetooth, sonido… |
-| `40-hypr` | Hyprland + lock + idle + polkit + greetd/tuigreet |
+| `40-hypr` | Hyprland + lock + idle + polkit + greetd |
 | `50-fonts` | Meslo Nerd Font + símbolos, en tu `~/.local/share/fonts` |
-| `60-greetd` | Login bonito en `tty1` |
-| `70-dots` | Copia mis configs a tu `~/.config` (sin pisar tu Noctalia/nvim si ya existen) |
+| `60-greetd` | Login gráfico Noctalia (`GREETER=tuigreet` = texto en `tty1`) + `greeter.toml` (usuario/sesión/teclado es) |
+| `70-dots` | Copia mis configs a tu `~/.config` (sin pisar tu Noctalia/nvim si ya existen) + `greeter-sync-apply.sh` para el primer Sync del login |
 | `71-noctalia` | Instala Noctalia (`noctalia-trixie`) + valida tu config (el plugin foto+video `jo/capture` se aplica con `noctalia/capture-apply.sh`) |
 | `80-pam-portals` | Keyring desbloqueado al entrar + diálogos de archivo GTK |
 | `90-services` | Red con NetworkManager, Bluetooth y greetd activados |
