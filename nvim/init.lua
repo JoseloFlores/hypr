@@ -36,4 +36,4 @@ keymap('n', '<leader>x', ':x<CR>', { noremap = true, silent = true })
 
 -- Python
 keymap('n', '<leader>e', ':!python3 %<CR>', { noremap = true, silent = true })
-keymap('n', '<leader>t', ':AsyncRun -mode=term -pos=bottom -rows=12 python3 %<CR>', { noremap = true, silent = true })
+keymap('n', '<leader>te', ':AsyncRun -mode=term -pos=bottom -rows=12 python3 %<CR>', { noremap = true, silent = true })
