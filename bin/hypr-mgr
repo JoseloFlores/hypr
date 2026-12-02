@@ -1,0 +1,504 @@
+#!/usr/bin/env bash
+# =============================================================================
+# hypr-mgr — CLI de mantenimiento para dotfiles Hyprland + Noctalia
+# =============================================================================
+# Instalado en ~/.local/bin/hypr-mgr por install-scripts/70-dots.sh
+# Repo fuente: $REPO_ROOT (detectado automáticamente)
+# =============================================================================
+set -euo pipefail
+
+# --- Colores (resiliente a shells no interactivas) ---
+if tput sgr0 >/dev/null 2>&1; then
+    C_OK="$(tput setaf 2)"; C_ERR="$(tput setaf 1)"; C_WARN="$(tput setaf 3)"
+    C_INFO="$(tput setaf 4)"; C_DIM="$(tput setaf 8)"; C_RST="$(tput sgr0)"
+    C_BOLD="$(tput bold)"
+else
+    C_OK=""; C_ERR=""; C_WARN=""; C_INFO=""; C_DIM=""; C_RST=""; C_BOLD=""
+fi
+
+# --- Detectar REPO_ROOT (directorio donde está este script instalado) ---
+SCRIPT_PATH="$(readlink -f "${BASH_SOURCE[0]}")"
+# Si estamos en ~/.local/bin/hypr-mgr, el repo está en ~/.local/share/hypr-dots o similar
+# Buscamos hacia arriba hasta encontrar install.sh
+REPO_ROOT=""
+_dir="$(dirname "$SCRIPT_PATH")"
+while [ "$_dir" != "/" ]; do
+    if [ -f "$_dir/install.sh" ] && [ -d "$_dir/install-scripts" ]; then
+        REPO_ROOT="$_dir"
+        break
+    fi
+    _dir="$(dirname "$_dir")"
+done
+# Fallback: variable de entorno o ubicación común
+[ -z "$REPO_ROOT" ] && REPO_ROOT="${HYPR_DOTS_REPO:-$HOME/.local/share/hypr-dots}"
+
+USER_HOME="${HOME}"
+CONFIG_DIR="$USER_HOME/.config"
+LOCAL_BIN="$USER_HOME/.local/bin"
+
+# --- Funciones de log ---
+log_ok()   { echo -e "${C_OK}[OK]${C_RST} $*"; }
+log_err()  { echo -e "${C_ERR}[ERROR]${C_RST} $*" >&2; }
+log_warn() { echo -e "${C_WARN}[WARN]${C_RST} $*"; }
+log_info() { echo -e "${C_INFO}[INFO]${C_RST} $*"; }
+log_dim()  { echo -e "${C_DIM}$*${C_RST}"; }
+
+# --- Ayuda ---
+show_help() {
+    local version="1.0.0"
+    if command -v gum >/dev/null 2>&1; then
+        gum style \
+            --border rounded --padding "1 2" --margin "1 0" \
+            --border-foreground 212 --foreground 212 \
+            "hypr-mgr v$version" \
+            "CLI de mantenimiento para dotfiles Hyprland + Noctalia" \
+            "" \
+            "$(gum style --bold 'USO:')  hypr-mgr <comando> [args]" \
+            "" \
+            "$(gum style --bold 'COMANDOS:')" \
+            "$(gum style --faint '  sync')           Re-aplica symlinks de dotfiles + hyprctl reload si Hyprland activo" \
+            "$(gum style --faint '  update')         git pull --ff-only en el repo + sync" \
+            "$(gum style --faint '  theme <img>')    Aplica paleta pywal + actualiza Foot/Hyprland/Noctalia + recarga" \
+            "$(gum style --faint '  doctor')         Verifica binarios, servicios user, symlinks" \
+            "" \
+            "$(gum style --bold 'EJEMPLOS:')" \
+            "  hypr-mgr sync" \
+            "  hypr-mgr update" \
+            "  hypr-mgr theme ~/Imágenes/wallpapers/wallpaper/foto.jpg" \
+            "  hypr-mgr doctor"
+    else
+        cat <<EOF
+hypr-mgr v$version — CLI de mantenimiento para dotfiles Hyprland + Noctalia
+
+USO:  hypr-mgr <comando> [args]
+
+COMANDOS:
+  sync           Re-aplica symlinks de dotfiles + hyprctl reload si Hyprland activo
+  update         git pull --ff-only en el repo + sync
+  theme <img>    Aplica paleta pywal + actualiza Foot/Hyprland/Noctalia + recarga
+  doctor         Verifica binarios, servicios user, symlinks
+
+EJEMPLOS:
+  hypr-mgr sync
+  hypr-mgr update
+  hypr-mgr theme ~/Imágenes/wallpapers/wallpaper/foto.jpg
+  hypr-mgr doctor
+EOF
+    fi
+}
+
+# =============================================================================
+# COMANDO: sync
+# =============================================================================
+cmd_sync() {
+    log_info "Sincronizando dotfiles desde $REPO_ROOT -> $CONFIG_DIR"
+
+    [ -d "$REPO_ROOT" ] || { log_err "Repo no encontrado en $REPO_ROOT"; return 1; }
+
+    # Mapeo: origen (repo) -> destino (~/.config)
+    # Formato: "src_rel:dst_rel"  (dst_rel relativo a $CONFIG_DIR)
+    local sync_map=(
+        "hyprland.conf:hypr/hyprland.conf"
+        "hypridle.conf:hypr/hypridle.conf"
+        "foot.ini:foot/foot.ini"
+        "confirm_power.sh:hypr/confirm_power.sh"
+        "auto_timezone.sh:hypr/auto_timezone.sh"
+        "screen_recorder.sh:hypr/screen_recorder.sh"
+        "noctalia/templates.toml:noctalia/templates.toml"
+        "noctalia/bar-monitors.toml:noctalia/bar-monitors.toml"
+        "noctalia/templates/foot.ini:noctalia/templates/foot.ini"
+        "noctalia/templates/hyprlock.conf:noctalia/templates/hyprlock.conf"
+        "noctalia/templates/wlogout.css:noctalia/templates/wlogout.css"
+        "noctalia/templates/matugen-template.lua:noctalia/templates/matugen-template.lua"
+        "noctalia/hooks/foot-apply.sh:noctalia/hooks/foot-apply.sh"
+        "noctalia/hooks/sync-lock-wallpaper.sh:noctalia/hooks/sync-lock-wallpaper.sh"
+        "noctalia/plugins/capture:noctalia/plugins/capture"
+        "noctalia/plugins/region-recorder-wf-fix.patch:noctalia/plugins/region-recorder-wf-fix.patch"
+        "wlogout/layout:wlogout/layout"
+        "systemd/user/auto-timezone.service:systemd/user/auto-timezone.service"
+        "systemd/user/auto-timezone.timer:systemd/user/auto-timezone.timer"
+        "nvim/init.lua:nvim/init.lua"
+        "nvim/lua/plugins/themes.lua:nvim/lua/plugins/themes.lua"
+        "nvim/lua/plugins/tools.lua:nvim/lua/plugins/tools.lua"
+        "nvim/lua/plugins/neotest.lua:nvim/lua/plugins/neotest.lua"
+        "nvim/lazy-lock.json:nvim/lazy-lock.json"
+    )
+
+    local created=0 updated=0 skipped=0
+
+    for entry in "${sync_map[@]}"; do
+        IFS=':' read -r src_rel dst_rel <<< "$entry"
+        local src="$REPO_ROOT/$src_rel"
+        local dst="$CONFIG_DIR/$dst_rel"
+
+        # Crear directorio destino
+        mkdir -p "$(dirname "$dst")"
+
+        if [ -d "$src" ]; then
+            # Directorio: sincronizar contenido (rsync-style con cp -r)
+            if [ ! -e "$dst" ]; then
+                cp -r "$src" "$dst"
+                log_ok "Dir creado: $dst_rel"
+                ((created++))
+            else
+                # Actualizar archivos dentro
+                cp -r "$src"/* "$dst"/ 2>/dev/null || true
+                log_ok "Dir actualizado: $dst_rel"
+                ((updated++))
+            fi
+        elif [ -f "$src" ]; then
+            # Archivo: symlink si no existe, o actualizar si difiere
+            if [ ! -e "$dst" ] && [ ! -L "$dst" ]; then
+                ln -sf "$src" "$dst"
+                log_ok "Symlink: $dst_rel -> $src_rel"
+                ((created++))
+            elif [ -L "$dst" ]; then
+                local current_target="$(readlink "$dst")"
+                if [ "$current_target" != "$src" ]; then
+                    ln -sf "$src" "$dst"
+                    log_ok "Symlink actualizado: $dst_rel"
+                    ((updated++))
+                else
+                    ((skipped++))
+                fi
+            elif [ -f "$dst" ]; then
+                # Archivo regular existente: comparar y actualizar si difiere
+                if ! cmp -s "$src" "$dst"; then
+                    cp -f "$src" "$dst"
+                    log_ok "Archivo actualizado: $dst_rel"
+                    ((updated++))
+                else
+                    ((skipped++))
+                fi
+            fi
+        else
+            log_warn "Origen no existe: $src_rel"
+        fi
+    done
+
+    # Scripts en hypr/ (plugins-apply.sh, capture-apply.sh, greeter-sync-apply.sh)
+    for script in plugins-apply.sh capture-apply.sh greeter-sync-apply.sh; do
+        local src="$REPO_ROOT/noctalia/$script"
+        local dst="$CONFIG_DIR/hypr/$script"
+        if [ -f "$src" ]; then
+            mkdir -p "$(dirname "$dst")"
+            if [ ! -e "$dst" ] || [ -L "$dst" ]; then
+                ln -sf "$src" "$dst"
+                chmod +x "$dst"
+                log_ok "Script: hypr/$script"
+                ((created++))
+            elif ! cmp -s "$src" "$dst"; then
+                cp -f "$src" "$dst"
+                chmod +x "$dst"
+                log_ok "Script actualizado: hypr/$script"
+                ((updated++))
+            else
+                ((skipped++))
+            fi
+        fi
+    done
+
+    # Icons wlogout
+    if [ -d "$REPO_ROOT/wlogout/icons" ]; then
+        mkdir -p "$USER_HOME/.local/share/wlogout/icons"
+        cp -f "$REPO_ROOT/wlogout/icons/"*.png "$USER_HOME/.local/share/wlogout/icons/" 2>/dev/null || true
+        log_ok "wlogout icons copiados"
+    fi
+
+    # NOCTALIA_PLUGINS: re-aplicar capture-apply.sh si existe
+    if [ -f "$CONFIG_DIR/hypr/capture-apply.sh" ]; then
+        log_info "Re-aplicando plugins Noctalia (capture-apply.sh)..."
+        bash "$CONFIG_DIR/hypr/capture-apply.sh" >/dev/null 2>&1 || log_warn "capture-apply.sh tuvo warnings"
+    fi
+
+    # Reemplazar __HOME__ en archivos noctalia deployados
+    find "$CONFIG_DIR/noctalia" -type f \( -name "*.toml" -o -name "*.conf" -o -name "*.css" -o -name "*.lua" -o -name "*.ini" -o -name "*.sh" \) -exec \
+        sed -i "s#__HOME__#$USER_HOME#g" {} + 2>/dev/null || true
+
+    log_info "Resumen: ${C_OK}$created nuevos${C_RST}, ${C_INFO}$updated actualizados${C_RST}, ${C_DIM}$skipped sin cambios${C_RST}"
+
+    # hyprctl reload si Hyprland está activo
+    if command -v hyprctl >/dev/null 2>&1 && hyprctl -j instances 2>/dev/null | grep -q '"instance"'; then
+        log_info "Hyprland detectado -> hyprctl reload"
+        hyprctl reload >/dev/null 2>&1 && log_ok "Hyprland recargado" || log_warn "hyprctl reload falló"
+    else
+        log_dim "Hyprland no está corriendo (omitido hyprctl reload)"
+    fi
+
+    # Recargar templates Noctalia si está corriendo
+    if command -v noctalia >/dev/null 2>&1 && pgrep -x noctalia >/dev/null 2>&1; then
+        log_info "Noctalia detectado -> templates-apply"
+        noctalia msg templates-apply >/dev/null 2>&1 && log_ok "Templates Noctalia recargados" || log_warn "noctalia msg templates-apply falló"
+    fi
+}
+
+# =============================================================================
+# COMANDO: update
+# =============================================================================
+cmd_update() {
+    log_info "Actualizando repo en $REPO_ROOT"
+    [ -d "$REPO_ROOT/.git" ] || { log_err "No es un repo git: $REPO_ROOT"; return 1; }
+
+    cd "$REPO_ROOT"
+    if git pull --ff-only; then
+        log_ok "git pull --ff-only OK"
+    else
+        log_err "git pull falló (¿conflictos? ¿rama divergiendo?)"
+        return 1
+    fi
+
+    # Ejecutar sync
+    cmd_sync
+}
+
+# =============================================================================
+# COMANDO: theme
+# =============================================================================
+cmd_theme() {
+    local img="${1:-}"
+    [ -n "$img" ] || { log_err "Uso: hypr-mgr theme <ruta_imagen>"; return 1; }
+    [ -f "$img" ] || { log_err "Imagen no existe: $img"; return 1; }
+
+    log_info "Aplicando tema con pywal desde: $img"
+
+    # Verificar pywal
+    command -v wal >/dev/null 2>&1 || { log_err "pywal (wal) no instalado"; return 1; }
+
+    # Ejecutar pywal
+    wal -i "$img" -q -n || { log_err "pywal falló"; return 1; }
+    log_ok "pywal generó paleta en ~/.cache/wal/colors.json"
+
+    # Noctalia: actualizar wallpaper + templates
+    if command -v noctalia >/dev/null 2>&1; then
+        log_info "Estableciendo wallpaper en Noctalia..."
+        noctalia msg wallpaper-set "$img" >/dev/null 2>&1 && log_ok "Wallpaper Noctalia actualizado" || log_warn "wallpaper-set falló"
+
+        log_info "Aplicando templates Noctalia..."
+        noctalia msg templates-apply >/dev/null 2>&1 && log_ok "Templates Noctalia aplicados" || log_warn "templates-apply falló"
+    else
+        log_warn "Noctalia no instalado; solo pywal generó colores"
+    fi
+
+    # Foot: el hook foot-apply.sh se ejecuta via template post_hook
+    # Hyprland: border colors vienen de noctalia.conf (generado por template hyprland)
+    if command -v hyprctl >/dev/null 2>&1 && hyprctl -j instances 2>/dev/null | grep -q '"instance"'; then
+        log_info "Recargando Hyprland..."
+        hyprctl reload >/dev/null 2>&1 && log_ok "Hyprland recargado" || log_warn "hyprctl reload falló"
+    fi
+
+    # Notificar
+    command -v notify-send >/dev/null 2>&1 && notify-send "hypr-mgr" "Tema aplicado desde $(basename "$img")" -i preferences-desktop-theme 2>/dev/null || true
+
+    log_ok "Tema aplicado completamente"
+}
+
+# =============================================================================
+# COMANDO: doctor
+# =============================================================================
+cmd_doctor() {
+    log_info "=== hypr-mgr doctor ==="
+    local issues=0
+
+    # 1. Verificar binarios clave (requeridos vs opcionales)
+    log_info "--- Binarios clave ---"
+    local required_bins=(
+        "hyprland:Hyprland"
+        "hyprctl:hyprctl"
+        "hyprlock:hyprlock"
+        "hypridle:hypridle"
+        "noctalia:noctalia"
+        "wl-copy:wl-copy"
+        "wl-paste:wl-paste"
+        "cliphist:cliphist"
+        "brightnessctl:brightnessctl"
+        "playerctl:playerctl"
+        "grim:grim"
+        "slurp:slurp"
+        "swappy:swappy"
+        "wf-recorder:wf-recorder"
+        "wlogout:wlogout"
+        "jq:jq"
+        "pipewire:pipewire"
+        "wireplumber:wireplumber"
+        "nmcli:nmcli"
+        "bluetoothctl:bluetoothctl"
+        "/usr/sbin/greetd:greetd"
+        "tuigreet:tuigreet"
+    )
+
+    local optional_bins=(
+        "foot:foot"
+        "alacritty:alacritty"
+        "kitty:kitty"
+        "thunar:thunar"
+        "nemo:nemo"
+        "nautilus:nautilus"
+        "firefox:firefox"
+        "chromium:chromium"
+        "nvim:nvim"
+        "code:code"
+        "docker:docker"
+        "flatpak:flatpak"
+        "fprintd:fprintd"
+        "tlp:tlp"
+        "gum:gum"
+        "wal:wal"
+        "bc:bc"
+    )
+
+    for entry in "${required_bins[@]}"; do
+        IFS=':' read -r bin label <<< "$entry"
+        if command -v "$bin" >/dev/null 2>&1; then
+            log_ok "$label: $(command -v "$bin")"
+        else
+            log_err "$label (REQUERIDO): NO ENCONTRADO"
+            ((issues++))
+        fi
+    done
+
+    for entry in "${optional_bins[@]}"; do
+        IFS=':' read -r bin label <<< "$entry"
+        if command -v "$bin" >/dev/null 2>&1; then
+            log_ok "$label: $(command -v "$bin")"
+        else
+            log_dim "$label (opcional): no instalado"
+        fi
+    done
+
+    # 2. Servicios de usuario
+    log_info "--- Servicios systemd --user ---"
+    local services=(
+        "pipewire"
+        "wireplumber"
+        "xdg-desktop-portal-hyprland"
+        "hyprpolkitagent"
+        "auto-timezone.timer"
+    )
+
+    for svc in "${services[@]}"; do
+        local status
+        status=$(systemctl --user is-active "$svc" 2>/dev/null || echo "inactive")
+        local enabled
+        enabled=$(systemctl --user is-enabled "$svc" 2>/dev/null || echo "disabled")
+        if [ "$status" = "active" ]; then
+            log_ok "$svc: $status (enabled: $enabled)"
+        elif [ "$svc" = "auto-timezone.timer" ]; then
+            # auto-timezone.timer is expected to be enabled after first login
+            log_dim "$svc: $status (enabled: $enabled) — se habilita en primer login"
+        else
+            log_warn "$svc: $status (enabled: $enabled)"
+            ((issues++))
+        fi
+    done
+
+    # 3. Verificar symlinks de ~/.config
+    log_info "--- Symlinks ~/.config ---"
+    local expected_links=(
+        "$CONFIG_DIR/hypr/hyprland.conf:$REPO_ROOT/hyprland.conf"
+        "$CONFIG_DIR/hypr/hypridle.conf:$REPO_ROOT/hypridle.conf"
+        "$CONFIG_DIR/foot/foot.ini:$REPO_ROOT/foot.ini"
+        "$CONFIG_DIR/hypr/confirm_power.sh:$REPO_ROOT/confirm_power.sh"
+        "$CONFIG_DIR/hypr/auto_timezone.sh:$REPO_ROOT/auto_timezone.sh"
+        "$CONFIG_DIR/hypr/screen_recorder.sh:$REPO_ROOT/screen_recorder.sh"
+        "$CONFIG_DIR/noctalia/templates.toml:$REPO_ROOT/noctalia/templates.toml"
+        "$CONFIG_DIR/noctalia/bar-monitors.toml:$REPO_ROOT/noctalia/bar-monitors.toml"
+        "$CONFIG_DIR/noctalia/templates/foot.ini:$REPO_ROOT/noctalia/templates/foot.ini"
+        "$CONFIG_DIR/noctalia/templates/hyprlock.conf:$REPO_ROOT/noctalia/templates/hyprlock.conf"
+        "$CONFIG_DIR/noctalia/templates/wlogout.css:$REPO_ROOT/noctalia/templates/wlogout.css"
+        "$CONFIG_DIR/noctalia/templates/matugen-template.lua:$REPO_ROOT/noctalia/templates/matugen-template.lua"
+        "$CONFIG_DIR/noctalia/hooks/foot-apply.sh:$REPO_ROOT/noctalia/hooks/foot-apply.sh"
+        "$CONFIG_DIR/noctalia/hooks/sync-lock-wallpaper.sh:$REPO_ROOT/noctalia/hooks/sync-lock-wallpaper.sh"
+        "$CONFIG_DIR/wlogout/layout:$REPO_ROOT/wlogout/layout"
+        "$CONFIG_DIR/hypr/plugins-apply.sh:$REPO_ROOT/noctalia/plugins-apply.sh"
+        "$CONFIG_DIR/hypr/capture-apply.sh:$REPO_ROOT/noctalia/capture-apply.sh"
+        "$CONFIG_DIR/hypr/greeter-sync-apply.sh:$REPO_ROOT/noctalia/greeter-sync-apply.sh"
+    )
+
+    local broken=0
+    for entry in "${expected_links[@]}"; do
+        IFS=':' read -r link target <<< "$entry"
+        if [ -L "$link" ]; then
+            local actual_target="$(readlink "$link")"
+            if [ "$actual_target" = "$target" ]; then
+                log_ok "$(basename "$link") -> OK"
+            else
+                log_warn "$(basename "$link") -> APUNTA A: $actual_target (esperado: $target)"
+                ((broken++))
+            fi
+        elif [ -e "$link" ]; then
+            log_warn "$(basename "$link") -> ARCHIVO REGULAR (no symlink)"
+            ((broken++))
+        else
+            log_warn "$(basename "$link") -> FALTANTE"
+            ((broken++))
+        fi
+    done
+
+    if [ $broken -eq 0 ]; then
+        log_ok "Todos los symlinks correctos"
+    else
+        log_warn "$broken symlinks rotos/faltantes (ejecuta 'hypr-mgr sync')"
+        ((issues+=broken))
+    fi
+
+    # 4. Verificar REPO_ROOT
+    log_info "--- Repo fuente ---"
+    if [ -d "$REPO_ROOT/.git" ]; then
+        local branch
+        branch=$(cd "$REPO_ROOT" && git branch --show-current 2>/dev/null)
+        local commit
+        commit=$(cd "$REPO_ROOT" && git rev-parse --short HEAD 2>/dev/null)
+        log_ok "Repo: $REPO_ROOT ($branch @ $commit)"
+    else
+        log_warn "Repo no encontrado en $REPO_ROOT"
+        ((issues++))
+    fi
+
+    # 5. Hyprland config validation
+    log_info "--- Validación config ---"
+    if command -v hyprland >/dev/null 2>&1; then
+        if hyprland --verify-config 2>&1 | grep -q "config ok"; then
+            log_ok "hyprland.conf: válido"
+        else
+            log_warn "hyprland.conf: advertencias/errores"
+            ((issues++))
+        fi
+    fi
+
+    if command -v noctalia >/dev/null 2>&1; then
+        if noctalia config validate >/dev/null 2>&1; then
+            log_ok "noctalia config: válido"
+        else
+            log_warn "noctalia config: inválido"
+            ((issues++))
+        fi
+    fi
+
+    # Resumen
+    echo ""
+    if [ $issues -eq 0 ]; then
+        log_ok "=== TODO OK ==="
+    else
+        log_warn "=== $issues PROBLEMAS DETECTADOS ==="
+    fi
+    return $issues
+}
+
+# =============================================================================
+# MAIN
+# =============================================================================
+main() {
+    local cmd="${1:-}"
+    shift || true
+
+    case "$cmd" in
+        sync)    cmd_sync "$@" ;;
+        update)  cmd_update "$@" ;;
+        theme)   cmd_theme "$@" ;;
+        doctor)  cmd_doctor "$@" ;;
+        --help|-h|"") show_help ;;
+        *)       log_err "Comando desconocido: $cmd"; show_help; exit 1 ;;
+    esac
+}
+
+main "$@"

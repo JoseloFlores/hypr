@@ -77,25 +77,57 @@ hypr/
 
 ---
 
-## 🚀 Instalación en 2 pasos
+## 🚀 Instalación
+
+### Interactiva (menús `gum` + core en background)
 
 ```bash
 git clone https://github.com/JoseloFlores/hypr.git
 cd hypr
-sudo ./install.sh   # logs en ./install.log + Install-Logs/
+sudo ./install.sh           # detecta tu hardware, descarga base en 2º plano
+                            # y te pregunta: terminal, file manager, browser, dev tools, hw extra
 sudo reboot
 ```
 
-¿Quieres ir por partes o probar sin miedo?
+Mientras la base (Hyprland, Noctalia, portales, red, login, dots) se instala en background, `gum choose` te deja seleccionar:
+- **Terminal**: `foot` / `alacritty` / `kitty`
+- **Gestor de archivos**: `thunar` / `nemo` / `nautilus`
+- **Navegador**: `firefox-esr` / `chromium`
+- **Dev tools**: `neovim` / `vscode` (flatpak) / `docker` / `flatpak`
+- **Hardware extra**: `fprintd` / `tlp`
+
+### Desatendida (un solo comando, defaults predefinidos)
 
 ```bash
-sudo ./install.sh --preset preset.example.sh      # lo normal: todo
-sudo ./install.sh --only 70-dots,99-final-check   # solo reponer mis configs + verificar
-./install.sh --dry-run --only 70-dots             # simular sin root ni cambios
-./install.sh --check                              # ver los módulos sin ejecutar nada
-./dry-run-build.sh                                # chequeo PASS/FAIL de los 12 módulos
-sudo ./install-scripts/70-dots.sh                 # un módulo suelto, cualquiera vale
+sudo ./install.sh --unattended          # o -y
+# o con preset:
+sudo ./install.sh -y --preset preset.example.sh
 ```
+
+Modo `--unattended` / `-y` omite los menús y usa: `foot`, `thunar`, `firefox-esr`, `neovim`, sin hw extra. También se activa automáticamente si `stdin` no es TTY (CI, scripts).
+
+### Otras opciones
+
+```bash
+sudo ./install.sh --preset preset.example.sh      # todo ON (igual que antes)
+sudo ./install.sh --only 70-dots,99-final-check   # solo dots + check
+./install.sh --dry-run --only 70-dots             # simular sin root
+./install.sh --check                              # listar módulos
+./dry-run-build.sh                                # PASS/FAIL de todos los módulos
+sudo ./install-scripts/70-dots.sh                 # módulo suelto
+```
+
+---
+
+### Módulos: Core (obligatorios) vs Opcionales
+
+| Tipo | Módulos / Opciones | Descripción |
+|------|-------------------|-------------|
+| **Core** (background) | `10-repos` `20-drivers` `30-base` `40-hypr` `50-fonts` `60-greetd` `70-dots` `71-noctalia` `80-pam-portals` `90-services` | Base del sistema: repos, GPU, apps, Hyprland, Noctalia, login, dots, portales, red |
+| **Tail** (secuencial) | `95-grub` `99-final-check` | Tema GRUB + verificación final |
+| **Opcionales** (gum → 1 solo `apt`) | Terminal: `foot` `alacritty` `kitty`<br>FM: `thunar` `nemo` `nautilus`<br>Browser: `firefox-esr` `chromium`<br>Dev: `neovim` `vscode` `docker` `flatpak`<br>HW: `fprintd` `tlp` | Se instalan en **un solo `apt-get` con `eatmydata`** tras elegir en menús. En `--unattended` usan defaults. |
+
+> Los presets `INSTALL_THUNAR=OFF`, `INSTALL_FIREFOX=OFF`, etc. se respetan y cambian el default en los menús.
 
 | Módulo | ¿Qué hace por ti? |
 |---|---|
@@ -178,6 +210,27 @@ systemctl --user enable --now auto-timezone.timer   # si no estaba activo
 - **Rutas portables**: todo usa `$HOME`/`~`. Nada de `/home/tu-usuario` a fuego.
 - **Presets**: copia `preset.example.sh`, pon `OFF` a lo que no quieras (`INSTALL_THUNAR`, `INSTALL_MEDIA`, `INSTALL_FIREFOX`…) y lanza con `--preset`.
 - **GPU NVIDIA**: se detecta sola (`NVIDIA_MODE=auto`; `OFF` la ignora).
+
+---
+
+## 🛠️ Mantenimiento: `hypr-mgr`
+
+Instalado en `~/.local/bin/hypr-mgr` (módulo `70-dots`). Requiere `gum` para ayuda bonita (opcional).
+
+| Comando | Qué hace |
+|---------|----------|
+| `hypr-mgr sync` | Re-aplica **symlinks** de todos los dotfiles (idempotente), recarga `hyprctl reload` si Hyprland corre, y ejecuta `noctalia msg templates-apply`. |
+| `hypr-mgr update` | `git pull --ff-only` en el repo + `sync`. |
+| `hypr-mgr theme <img>` | `wal -i <img>` (pywal) → `noctalia msg wallpaper-set` + `templates-apply` → recarga Hyprland/Foot. |
+| `hypr-mgr doctor` | Verifica binarios (requeridos/opcionales), servicios `systemd --user` (pipewire, wireplumber, xdg-desktop-portal-hyprland, hyprpolkitagent), symlinks de `~/.config`, valida `hyprland --verify-config` y `noctalia config validate`. |
+
+```bash
+# Ejemplos
+hypr-mgr sync
+hypr-mgr update
+hypr-mgr theme ~/Imágenes/wallpapers/wallpaper/foto.jpg
+hypr-mgr doctor
+```
 
 ---
 

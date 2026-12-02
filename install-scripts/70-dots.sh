@@ -101,6 +101,13 @@ if [ -f "$SCRIPT_DIR/NOCTALIA_COMANDOS.md" ]; then
     sudo -u "$REAL_USER" env HOME="$USER_HOME" cp -f "$SCRIPT_DIR/NOCTALIA_COMANDOS.md" "$DOTS_CONF/hypr/"
 fi
 
+# hypr-mgr CLI (symlink a ~/.local/bin/hypr-mgr)
+if [ -f "$SCRIPT_DIR/../bin/hypr-mgr" ]; then
+    sudo -u "$REAL_USER" env HOME="$USER_HOME" mkdir -p "$USER_HOME/.local/bin"
+    sudo -u "$REAL_USER" env HOME="$USER_HOME" ln -sf "$SCRIPT_DIR/../bin/hypr-mgr" "$USER_HOME/.local/bin/hypr-mgr"
+    log "-> hypr-mgr enlazado en ~/.local/bin/hypr-mgr"
+fi
+
 # Config Noctalia: *.toml sin pisar los del usuario; templates/ y hooks/ siempre
 # (son código del repo; __HOME__ se reescribe al HOME real).
 if [ -d "$SCRIPT_DIR/noctalia" ]; then

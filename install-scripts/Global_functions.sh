@@ -114,6 +114,15 @@ apt_hypr_stack() {
     apt_install_resilient -t trixie-backports "$@"
 }
 
+# --- APT con eatmydata (para fase final de opcionales) ---
+apt_install_eatmydata() {
+    if [ "$DRY_RUN" = "1" ]; then
+        echo "[DRY-RUN] eatmydata apt-get install -y --no-install-recommends $*" | tee -a "$LOG"
+        return 0
+    fi
+    eatmydata apt-get install -y --no-install-recommends "$@"
+}
+
 # --- Detección compartida (idempotente, con fallback si el orquestador no exportó) ---
 detect_user() {
     if [ -n "${REAL_USER:-}" ] && [ -n "${USER_HOME:-}" ] && [ -d "${USER_HOME:-}" ]; then

@@ -15,7 +15,7 @@ BASE_PKGS=(
     alsa-utils alsa-ucm-conf libspa-0.2-bluetooth
     bluez blueman
     wl-clipboard cliphist brightnessctl playerctl
-    foot grim slurp swappy wf-recorder wlogout
+    grim slurp swappy wf-recorder wlogout
     xdg-desktop-portal xdg-desktop-portal-gtk xdg-user-dirs
     nwg-look
     vim zenity
@@ -27,20 +27,13 @@ BASE_PKGS=(
     gnome-keyring libpam-gnome-keyring seahorse
     polkitd pkexec qt6-wayland libpam-systemd
 )
-# Apps opcionales por preset (portable: nada post-instalación como chrome/spotify aquí).
-# Firefox = navegador usable en netinst limpia. Thunderbird = solo si lo quieres.
-if [ "${INSTALL_FIREFOX:-ON}" != "OFF" ]; then
-    BASE_PKGS+=(firefox-esr)
-fi
+# NOTA: Paquetes opcionales (terminal, file manager, browser, media) se instalan
+# en la fase final única con eatmydata (install.sh install_optionals).
+# Los presets INSTALL_FIREFOX, INSTALL_THUNAR, INSTALL_MEDIA, INSTALL_THUNDERBIRD,
+# INSTALL_ZSH_EXTRA se leen en install.sh para poblar la lista de opcionales.
+# Thunderbird se mantiene aquí solo si preset lo pide (es raro y no hay menú gum para él).
 if [ "${INSTALL_THUNDERBIRD:-OFF}" = "ON" ]; then
     BASE_PKGS+=(thunderbird)
-fi
-# Thunar / multimedia opcionales por preset
-if [ "${INSTALL_THUNAR:-ON}" != "OFF" ]; then
-    BASE_PKGS+=(thunar thunar-archive-plugin thunar-volman xarchiver tumbler ffmpegthumbnailer)
-fi
-if [ "${INSTALL_MEDIA:-ON}" != "OFF" ]; then
-    BASE_PKGS+=(imv mpv)
 fi
 if [ "${INSTALL_ZSH_EXTRA:-OFF}" = "ON" ]; then
     BASE_PKGS+=(zsh)
