@@ -319,9 +319,9 @@ choose_optionals() {
     export BROWSER_CHOICE
 
     # Dev tools (multi-select)
-    echo "-> Herramientas de desarrollo (multi-select, Tab para marcar, Enter para confirmar):"
+    echo "-> Herramientas de desarrollo (multi-select, espacio para marcar, Enter para confirmar):"
     local dev_opts=("neovim" "vscode" "docker" "flatpak" "none")
-    local dev_selected=$(gum choose --no-limit --header "Dev tools:" "${dev_opts[@]}" --height 7) || dev_selected="neovim"
+    local dev_selected=$(gum choose --no-limit --header "Dev tools:" --selected "neovim" "${dev_opts[@]}" --height 7) || dev_selected="neovim"
     # gum choose --no-limit outputs newline-separated
     DEV_CHOICES=()
     while IFS= read -r line; do
@@ -331,7 +331,7 @@ choose_optionals() {
     export DEV_CHOICES
 
     # Hardware extra (multi-select)
-    echo "-> Soporte hardware extra:"
+    echo "-> Soporte hardware extra (espacio para marcar, Enter para confirmar):"
     local hw_opts=("fprintd" "tlp" "none")
     local hw_selected=$(gum choose --no-limit --header "Hardware extra:" "${hw_opts[@]}" --height 6) || hw_selected="none"
     HW_CHOICES=()

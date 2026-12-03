@@ -115,12 +115,28 @@ apt_hypr_stack() {
 }
 
 # --- APT con eatmydata (para fase final de opcionales) ---
+# Mismo reintento resiliente que apt_install_resilient, pero con eatmydata delante.
 apt_install_eatmydata() {
     if [ "$DRY_RUN" = "1" ]; then
         echo "[DRY-RUN] eatmydata apt-get install -y --no-install-recommends $*" | tee -a "$LOG"
         return 0
     fi
-    eatmydata apt-get install -y --no-install-recommends "$@"
+    local max_attempts=5
+    local attempt=1
+    local delay=4
+    until eatmydata apt-get install -y --no-install-recommends "$@"; do
+        if [ "$attempt" -ge "$max_attempts" ]; then
+            log_error "Falló 'eatmydata apt-get install' tras $max_attempts intentos para: $*"
+            return 1
+        fi
+        log_warn "Falló descarga/instalación (intento $attempt/$max_attempts). Reintentando en ${delay}s..."
+        sleep "$delay"
+        dpkg --configure -a || true
+        apt-get --fix-broken install -y || true
+        apt-get update -o Acquire::Retries=3 || true
+        attempt=$((attempt + 1))
+        delay=$((delay * 2))
+    done
 }
 
 # --- Detección compartida (idempotente, con fallback si el orquestador no exportó) ---
