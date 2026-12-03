@@ -464,6 +464,7 @@ echo "=== Iniciando instalación core (background) ==="
 run_core >"$CORE_LOG" 2>&1 &
 CORE_PID=$!
 echo "-> Core PID: $CORE_PID (log: $CORE_LOG)"
+echo "-> El core sigue en background; puedes ver su progreso con: tail -f $CORE_LOG"
 
 # 4. Menús gum en foreground (mientras core corre)
 choose_optionals
@@ -471,12 +472,15 @@ choose_optionals
 # 5. Esperar core con spinner
 echo ""
 echo "=== Esperando finalización del core ==="
-if [ "$UNATTENDED" = "1" ] || [ "$DRY_RUN" = "1" ]; then
-    wait "$CORE_PID"
-    CORE_EXIT=$?
+if [ "$UNATTENDED" = "1" ] || [ "$DRY_RUN" = "1" ] || ! command -v gum >/dev/null || [ ! -t 1 ]; then
+    CORE_EXIT=0
+    wait "$CORE_PID" || CORE_EXIT=$?
 else
-    gum spin --spinner dot --title "Instalando base del sistema..." -- wait "$CORE_PID"
-    CORE_EXIT=$?
+    # gum spin no puede ejecutar el builtin `wait`: esperamos con un wrapper
+    gum spin --spinner dot --title "Instalando base del sistema..." -- \
+        bash -c 'while kill -0 "$1" 2>/dev/null; do sleep 1; done' _ "$CORE_PID" || true
+    CORE_EXIT=0
+    wait "$CORE_PID" || CORE_EXIT=$?
 fi
 
 if [ $CORE_EXIT -ne 0 ]; then
