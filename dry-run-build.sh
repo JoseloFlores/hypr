@@ -41,11 +41,12 @@ declare -A RESULTS
 TS=$(date +%F-%H%M%S)
 SUMMARY="$REPO_ROOT/Install-Logs/build-dry-run-$TS.log"
 echo "[INFO] dry-run $TS" | tee "$SUMMARY"
+export REPO_ROOT
 for mod in "${MODULES[@]}"; do
     sp="$REPO_ROOT/install-scripts/$mod.sh"
     echo "=== $mod (DRY RUN) ===" | tee -a "$SUMMARY"
     if [[ ! -f "$sp" ]]; then echo "[WARN] falta $sp" | tee -a "$SUMMARY"; RESULTS[$mod]="MISSING"; continue; fi
-    if DRY_RUN=1 REPO_ROOT="$REPO_ROOT" bash "$sp" >> "$SUMMARY" 2>&1; then RESULTS[$mod]="PASS"; else RESULTS[$mod]="FAIL"; fi
+    if DRY_RUN=1 bash "$sp" >> "$SUMMARY" 2>&1; then RESULTS[$mod]="PASS"; else RESULTS[$mod]="FAIL"; fi
 done
 printf "\nSummary (dry-run):\n" | tee -a "$SUMMARY"
 for mod in "${MODULES[@]}"; do printf "%-18s %s\n" "$mod" "${RESULTS[$mod]:-SKIPPED}" | tee -a "$SUMMARY"; done

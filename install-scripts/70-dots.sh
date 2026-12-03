@@ -19,10 +19,6 @@ sudo -u "$REAL_USER" env HOME="$USER_HOME" mkdir -p \
 for src in hyprland.conf hypridle.conf; do
     if [ -f "$SCRIPT_DIR/$src" ]; then
         sudo -u "$REAL_USER" env HOME="$USER_HOME" cp -f "$SCRIPT_DIR/$src" "$DOTS_CONF/hypr/"
-        # Cambiar terminal por defecto de foot a alacritty si existe en el config
-        if [ "$src" = "hyprland.conf" ] && [ -f "$DOTS_CONF/hypr/$src" ]; then
-            sudo -u "$REAL_USER" env HOME="$USER_HOME" sed -i 's/\$terminal = foot/\$terminal = alacritty/g' "$DOTS_CONF/hypr/$src" 2>/dev/null || true
-        fi
     fi
 done
 # Semilla local opcional (no versionada): si existe en el repo se usa como fallback.
@@ -108,14 +104,15 @@ if [ -f "$SCRIPT_DIR/../bin/hypr-mgr" ]; then
     log "-> hypr-mgr enlazado en ~/.local/bin/hypr-mgr"
 fi
 
-# Config Noctalia: *.toml sin pisar los del usuario; templates/ y hooks/ siempre
+# Config Noctalia: *.toml sin pisar los del usuario salvo FORCE_DOTS=1; templates/ y hooks/ siempre
 # (son código del repo; __HOME__ se reescribe al HOME real).
 if [ -d "$SCRIPT_DIR/noctalia" ]; then
     for f in "$SCRIPT_DIR"/noctalia/*.toml; do
         [ -f "$f" ] || continue
         base="$(basename "$f")"
-        if [ ! -f "$DOTS_CONF/noctalia/$base" ]; then
+        if [ "${FORCE_DOTS:-0}" = "1" ] || [ ! -f "$DOTS_CONF/noctalia/$base" ]; then
             sudo -u "$REAL_USER" env HOME="$USER_HOME" cp -f "$f" "$DOTS_CONF/noctalia/"
+            log "-> $base actualizado"
         fi
     done
     for sub in templates hooks; do
@@ -129,6 +126,62 @@ if [ -d "$SCRIPT_DIR/noctalia" ]; then
     done
     sudo -u "$REAL_USER" env HOME="$USER_HOME" \
         sed -i "s#__HOME__#$USER_HOME#g" "$DOTS_CONF"/noctalia/*.toml "$DOTS_CONF"/noctalia/templates/* "$DOTS_CONF"/noctalia/hooks/* 2>/dev/null || true
+
+    # Generar bar-monitors.toml dinámicamente: barra en monitor interno (eDP*/LVDS*),
+    # deshabilitada en externos. Permite override con NOCTALIA_BAR_MONITOR.
+    BAR_MONITOR_FILE="$DOTS_CONF/noctalia/bar-monitors.toml"
+    INTERNAL_MON="${NOCTALIA_BAR_MONITOR:-}"
+    if [ -z "$INTERNAL_MON" ]; then
+        # Detectar monitor interno via sysfs (eDP, LVDS, DSI)
+        for card in /sys/class/drm/card*/status; do
+            [ -f "$card" ] || continue
+            if grep -q "connected" "$card" 2>/dev/null; then
+                name=$(basename "$(dirname "$card")")
+                # name es card0, card1... buscar el connector asociado
+                connector_dir="/sys/class/drm/${name}-"
+                for conn in $connector_dir*; do
+                    conn_name=$(basename "$conn")
+                    if [[ "$conn_name" =~ ^(eDP|LVDS|DSI) ]] && grep -q "connected" "$conn/status" 2>/dev/null; then
+                        INTERNAL_MON="${conn_name#card?-}"
+                        break 2
+                    fi
+                done
+            fi
+        done
+    fi
+    # Fallback genérico
+    [ -z "$INTERNAL_MON" ] && INTERNAL_MON="eDP-1"
+
+    cat > "$BAR_MONITOR_FILE" <<EOF
+# Generado automáticamente por 70-dots.sh (override con NOCTALIA_BAR_MONITOR=<conector>)
+# Barra habilitada en monitor interno ($INTERNAL_MON), deshabilitada en otros.
+[bar.default.monitor.internal]
+match = "$INTERNAL_MON"
+enabled = true
+EOF
+    # Si hay monitores externos detectados, deshabilitar barra en ellos
+    for card in /sys/class/drm/card*/status; do
+        [ -f "$card" ] || continue
+        if grep -q "connected" "$card" 2>/dev/null; then
+            name=$(basename "$(dirname "$card")")
+            connector_dir="/sys/class/drm/${name}-"
+            for conn in $connector_dir*; do
+                conn_name=$(basename "$conn")
+                short_name="${conn_name#card?-}"
+                if [ "$short_name" != "$INTERNAL_MON" ] && grep -q "connected" "$conn/status" 2>/dev/null; then
+                    cat >> "$BAR_MONITOR_FILE" <<EOF
+
+[bar.default.monitor.$(echo "$short_name" | tr '[:upper:]' '[:lower:]')]
+match = "$short_name"
+enabled = false
+EOF
+                fi
+            done
+        fi
+    done
+    chown "$REAL_USER":"$REAL_USER" "$BAR_MONITOR_FILE" 2>/dev/null || true
+    log "-> bar-monitors.toml generado (interno: $INTERNAL_MON)"
+
     log "-> noctalia/*.toml + templates/ + hooks/ desplegado en $DOTS_CONF/noctalia/"
 fi
 
@@ -146,9 +199,11 @@ if [ -d "$SCRIPT_DIR/systemd/user" ]; then
     fi
 fi
 
-if [ -f "$SCRIPT_DIR/foot.ini" ] && [ ! -f "$DOTS_CONF/foot/foot.ini" ]; then
-    sudo -u "$REAL_USER" env HOME="$USER_HOME" cp -f "$SCRIPT_DIR/foot.ini" "$DOTS_CONF/foot/foot.ini"
-    log "-> foot.ini desplegado en $DOTS_CONF/foot/"
+if [ -f "$SCRIPT_DIR/foot.ini" ]; then
+    if [ "${FORCE_DOTS:-0}" = "1" ] || [ ! -f "$DOTS_CONF/foot/foot.ini" ]; then
+        sudo -u "$REAL_USER" env HOME="$USER_HOME" cp -f "$SCRIPT_DIR/foot.ini" "$DOTS_CONF/foot/foot.ini"
+        log "-> foot.ini actualizado"
+    fi
 fi
 
 HYPR_CONF="$DOTS_CONF/hypr/hyprland.conf"
@@ -158,10 +213,10 @@ if [ "$GPU_TYPE" = "nvidia" ] && [ -f "$HYPR_CONF" ]; then
 fi
 
 # --- Wallpapers descargables (no versionados) ---
-# WALLPAPER_URL: zip o jpg suelto. WALLPAPER_DIR: destino (~/Imágenes/wallpapers/wallpaper).
+# WALLPAPER_URL: zip o jpg suelto. WALLPAPER_DIR: destino (~/Imagenes/wallpapers/wallpaper).
 # Defensa: si WALLPAPER_DIR apunta a /root (HOME de sudo), se re-resuelve al usuario real.
-WALLPAPER_DIR="${WALLPAPER_DIR:-$USER_HOME/Imágenes/wallpapers/wallpaper}"
-[[ "$WALLPAPER_DIR" == /root/* ]] && WALLPAPER_DIR="$USER_HOME/Imágenes/wallpapers/wallpaper"
+WALLPAPER_DIR="${WALLPAPER_DIR:-$USER_HOME/Imagenes/wallpapers/wallpaper}"
+[[ "$WALLPAPER_DIR" == /root/* ]] && WALLPAPER_DIR="$USER_HOME/Imagenes/wallpapers/wallpaper"
 WALLPAPER_URL="${WALLPAPER_URL:-}"
 if [ -n "$WALLPAPER_URL" ]; then
     sudo -u "$REAL_USER" env HOME="$USER_HOME" mkdir -p "$WALLPAPER_DIR"

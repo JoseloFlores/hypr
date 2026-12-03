@@ -22,10 +22,19 @@ rm -f "$DOTS_CONF/systemd/user/auto-timezone.service" "$DOTS_CONF/systemd/user/a
 echo "-> Borrando dots desplegados por este repo (se conserva backup con fecha)..."
 BAK="$USER_HOME/.config.hypr-bak-$(date +%Y%m%d-%H%M%S)"
 mkdir -p "$BAK"
-for d in hypr noctalia foot; do
+# Nota: ~/.config/noctalia contiene customizaciones GUI (settings.toml) que NO se tocan.
+# Solo se mueven hypr/ y foot/ (configs del repo). noctalia/ se conserva.
+for d in hypr foot; do
     [ -e "$DOTS_CONF/$d" ] && mv "$DOTS_CONF/$d" "$BAK/$(echo "$d" | tr '/' '_')" 2>/dev/null || true
 done
-echo "Backup en: $BAK"
+# noctalia/: backup solo de archivos del repo (templates, hooks), NO settings.toml usuario
+if [ -d "$DOTS_CONF/noctalia" ]; then
+    mkdir -p "$BAK/noctalia"
+    for f in templates.toml bar-monitors.toml templates hooks; do
+        [ -e "$DOTS_CONF/noctalia/$f" ] && mv "$DOTS_CONF/noctalia/$f" "$BAK/noctalia/" 2>/dev/null || true
+    done
+fi
+echo "Backup en: $BAK (noctalia/ settings.toml usuario preservado)"
 
 if [ $FULL -eq 1 ]; then
     echo "-> FULL: deshabilitando greetd y limpiando overrides del repo..."

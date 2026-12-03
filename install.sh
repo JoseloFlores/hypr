@@ -78,7 +78,7 @@ fi
 TERM_CHOICE="foot"
 # FM_CHOICE: respeta INSTALL_THUNAR preset
 if [ "${INSTALL_THUNAR:-ON}" = "OFF" ]; then FM_CHOICE="none"; else FM_CHOICE="thunar"; fi
-# BROWSER_CHOICE: respeta INSTALL_FIREFOX preset
+# BROWSER_CHOICE: respeta INSTALL_FIREFOX preset (solo firefox-esr o chromium disponibles en APT)
 if [ "${INSTALL_FIREFOX:-ON}" = "OFF" ]; then BROWSER_CHOICE="none"; else BROWSER_CHOICE="firefox-esr"; fi
 DEV_CHOICES=("neovim")
 HW_CHOICES=()
@@ -169,10 +169,27 @@ if [ "$EUID" -ne 0 ] && [ "$DRY_RUN" != "1" ]; then
 fi
 
 # --- Detección usuario/GPU (exportada a módulos) ---
-REAL_USER="${SUDO_USER:-${DOAS_USER:-$(logname 2>/dev/null || echo "${USER:-$(whoami)}")}}"
-[ "$REAL_USER" = "root" ] && [ -n "${SUDO_USER:-}" ] && REAL_USER="$SUDO_USER"
+# Robusta: prioriza SUDO_USER/DOAS_USER, luego logname, luego getent passwd por UID del sudoer
+if [ -n "${SUDO_USER:-}" ] && [ "$SUDO_USER" != "root" ]; then
+    REAL_USER="$SUDO_USER"
+elif [ -n "${DOAS_USER:-}" ] && [ "$DOAS_USER" != "root" ]; then
+    REAL_USER="$DOAS_USER"
+elif logname &>/dev/null; then
+    REAL_USER="$(logname)"
+elif [ -n "${SUDO_UID:-}" ]; then
+    REAL_USER="$(getent passwd "$SUDO_UID" | cut -d: -f1)"
+else
+    REAL_USER="${USER:-$(whoami)}"
+    [ "$REAL_USER" = "root" ] && REAL_USER="$(getent passwd 1000 | cut -d: -f1 || echo "${SUDO_USER:-user}")"
+fi
 USER_HOME="$(getent passwd "$REAL_USER" | cut -d: -f6)"
 [ -z "$USER_HOME" ] || [ ! -d "$USER_HOME" ] && USER_HOME="$(eval echo ~"$REAL_USER")"
+# Validación final: si todo falla, no continuar
+if [ "$REAL_USER" = "root" ] || [ -z "$USER_HOME" ] || [ ! -d "$USER_HOME" ]; then
+    echo "ERROR: No se pudo determinar usuario real (REAL_USER=$REAL_USER, USER_HOME=$USER_HOME)" >&2
+    echo "Ejecute con sudo desde su usuario, no como root directo." >&2
+    exit 1
+fi
 
 GPU_TYPE="generic"
 if lspci 2>/dev/null | grep -iq "nvidia"; then GPU_TYPE="nvidia";
@@ -296,7 +313,7 @@ choose_optionals() {
         "thunar" "nemo" "nautilus" "none" --selected "$FM_CHOICE" --height 6) || FM_CHOICE="thunar"
     export FM_CHOICE
 
-    # Browser (respeta preset INSTALL_FIREFOX)
+    # Browser (respeta preset INSTALL_FIREFOX; solo opciones disponibles en APT Debian)
     BROWSER_CHOICE=$(gum choose --header "Navegador web:" \
         "firefox-esr" "chromium" "none" --selected "$BROWSER_CHOICE" --height 5) || BROWSER_CHOICE="firefox-esr"
     export BROWSER_CHOICE
@@ -402,6 +419,11 @@ install_optionals() {
             foot) sudo -u "$REAL_USER" env HOME="$USER_HOME" sed -i 's/\$terminal = .*/$terminal = foot/' "$hypr_conf" ;;
             alacritty) sudo -u "$REAL_USER" env HOME="$USER_HOME" sed -i 's/\$terminal = .*/$terminal = alacritty/' "$hypr_conf" ;;
             kitty) sudo -u "$REAL_USER" env HOME="$USER_HOME" sed -i 's/\$terminal = .*/$terminal = kitty/' "$hypr_conf" ;;
+        esac
+        # Ajustar navegador en hyprland.conf
+        case "$BROWSER_CHOICE" in
+            firefox-esr) sudo -u "$REAL_USER" env HOME="$USER_HOME" sed -i 's/\$browser = .*/$browser = firefox/' "$hypr_conf" ;;
+            chromium) sudo -u "$REAL_USER" env HOME="$USER_HOME" sed -i 's/\$browser = .*/$browser = chromium/' "$hypr_conf" ;;
         esac
     fi
 

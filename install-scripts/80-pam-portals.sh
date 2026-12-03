@@ -33,9 +33,11 @@ PAMGREETD
 fi
 # Limpia líneas previas (evita duplicados y corrige el auth-antes-de-common-auth
 # que trae Debian y que dejaba el llavero `login` bloqueado).
+# Orden correcto: auth pam_gnome_keyring DESPUÉS de @include common-auth
+# y session pam_gnome_keyring auto_start DESPUÉS de @include common-session
 sed -i '/pam_gnome_keyring\.so/d' /etc/pam.d/greetd
 sed -i '/@include common-auth/a auth    optional        pam_gnome_keyring.so' /etc/pam.d/greetd
-echo 'session optional        pam_gnome_keyring.so auto_start' >> /etc/pam.d/greetd
+sed -i '/@include common-session/a session optional        pam_gnome_keyring.so auto_start' /etc/pam.d/greetd
 
 mkdir -p /etc/xdg/xdg-desktop-portal
 if [ ! -f /etc/xdg/xdg-desktop-portal/hyprland-portals.conf ]; then

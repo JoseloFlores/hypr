@@ -21,13 +21,19 @@ if [ -f /etc/NetworkManager/NetworkManager.conf ]; then
     sed -i -E "s/managed=false/managed=true/" /etc/NetworkManager/NetworkManager.conf || true
     grep -q "^\[ifupdown\]" /etc/NetworkManager/NetworkManager.conf || echo -e "\n[ifupdown]\nmanaged=true" >> /etc/NetworkManager/NetworkManager.conf
 fi
-if [ -f /etc/network/interfaces ] && grep -qE "wlp|wlan|eth|enp|ens" /etc/network/interfaces 2>/dev/null; then
-    cp /etc/network/interfaces "/etc/network/interfaces.bak.$(date +%s)"
-    cat > /etc/network/interfaces <<'IFACE'
+# Reset /etc/network/interfaces solo si RESET_NETWORK=ON (default)
+# Permite preservar IPs estáticas, VLANs, bridges, etc. con RESET_NETWORK=OFF
+if [ "${RESET_NETWORK:-ON}" = "ON" ]; then
+    if [ -f /etc/network/interfaces ] && grep -qE "wlp|wlan|eth|enp|ens" /etc/network/interfaces 2>/dev/null; then
+        cp /etc/network/interfaces "/etc/network/interfaces.bak.$(date +%s)"
+        cat > /etc/network/interfaces <<'IFACE'
 auto lo
 iface lo inet loopback
 IFACE
-    log "-> /etc/network/interfaces reseteado a solo lo (backup creado, tomará efecto tras reboot)"
+        log "-> /etc/network/interfaces reseteado a solo lo (backup creado, tomará efecto tras reboot)"
+    fi
+else
+    log "-> RESET_NETWORK=OFF: se preserva /etc/network/interfaces existente"
 fi
 if [ -f /etc/dhcpcd.conf ] && ! grep -q "denyinterfaces" /etc/dhcpcd.conf 2>/dev/null; then
     echo "denyinterfaces wlan* wlp* eth* enp* ens*" >> /etc/dhcpcd.conf || true

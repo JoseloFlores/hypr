@@ -152,8 +152,9 @@ if [ -f "${USER_HOME:-$HOME}/.local/share/keyrings/login.keyring" ]; then
 elif ls "${USER_HOME:-$HOME}"/.local/share/keyrings/*.keyring >/dev/null 2>&1; then
     echo "[INFO] no hay login.keyring: iguala su clave a la del login en Seahorse y renómbralo a login"
 fi
+# Detectar si hay auto-arranque de navegador habilitado (línea sin comentar)
 if grep -qE '^[[:space:]]*exec-once = \[workspace 1 silent\] \$browser' "${USER_HOME:-$HOME}/.config/hypr/hyprland.conf" 2>/dev/null; then
-    echo "[INFO] Chrome auto-arranca en Hyprland: si el llavero no es login pedirá clave al entrar"
+    echo "[INFO] Navegador auto-arranca en Hyprland: si el llavero no es login pedirá clave al entrar"
 fi
 
 if command -v hyprland >/dev/null 2>&1 || command -v Hyprland >/dev/null 2>&1; then

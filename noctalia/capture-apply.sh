@@ -125,7 +125,7 @@ else:
         src = src[:m.start()] + src[m.end():]
         print('removed duplicate builtin "screenshot" (capture lo reemplaza)')
 
-src = src.replace("__HOME__", __import__("os").environ.get("HOME", "~"))
+# __HOME__ replacement done by 70-dots.sh sed pass (covers all noctalia files)
 if src != orig:
     open(path, "w", encoding="utf-8").write(src)
     print("settings.toml actualizado")

@@ -27,8 +27,15 @@ install_nerd_font() {
     fi
 }
 
-[ -z "$(ls -A "$MESLO_DIR" 2>/dev/null)" ] && install_nerd_font "https://github.com/ryanoasis/nerd-fonts/releases/latest/download/Meslo.zip" "$MESLO_DIR"
-[ -z "$(ls -A "$SYMBOLS_DIR" 2>/dev/null)" ] && install_nerd_font "https://github.com/ryanoasis/nerd-fonts/releases/latest/download/NerdFontsSymbolsOnly.zip" "$SYMBOLS_DIR"
+# FORCE_FONTS=1 para forzar re-descarga y actualización de fuentes
+if [ "${FORCE_FONTS:-0}" = "1" ] || [ -z "$(ls -A "$MESLO_DIR" 2>/dev/null)" ]; then
+    log "-> Instalando/actualizando Meslo Nerd Font"
+    install_nerd_font "https://github.com/ryanoasis/nerd-fonts/releases/latest/download/Meslo.zip" "$MESLO_DIR"
+fi
+if [ "${FORCE_FONTS:-0}" = "1" ] || [ -z "$(ls -A "$SYMBOLS_DIR" 2>/dev/null)" ]; then
+    log "-> Instalando/actualizando NerdFonts Symbols Only"
+    install_nerd_font "https://github.com/ryanoasis/nerd-fonts/releases/latest/download/NerdFontsSymbolsOnly.zip" "$SYMBOLS_DIR"
+fi
 
 sudo -u "$REAL_USER" env HOME="$USER_HOME" fc-cache -fv "$FONT_DIR" 2>&1 | tail -n 20 || true
 fc-cache -fv 2>&1 | tail -n 5 || true

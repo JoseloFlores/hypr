@@ -1,7 +1,7 @@
 #!/bin/bash
 # auto_timezone.sh — Detecta la zona horaria por IP y actualiza el sistema si cambió.
 # Sin zonas hardcodeadas: la zona siempre sale de la geolocalización de la IP.
-# Fuentes: ipwho.is (https) con fallback a ip-api.com (http).
+# Fuentes: ipwho.is (https) con fallback a ip-api.com (https).
 
 detect_tz() {
   local tz
@@ -10,7 +10,8 @@ detect_tz() {
     printf '%s' "$tz"
     return 0
   fi
-  tz="$(curl -s --max-time 8 "http://ip-api.com/json/" | jq -r '.timezone // empty' 2>/dev/null)"
+  # ip-api.com soporta HTTPS (gratis con rate limit)
+  tz="$(curl -s --max-time 8 "https://ip-api.com/json/" | jq -r '.timezone // empty' 2>/dev/null)"
   if [ -n "$tz" ]; then
     printf '%s' "$tz"
     return 0

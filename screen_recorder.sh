@@ -21,7 +21,12 @@ OUT="$DIR/Video_$(date +%Y%m%d_%H%M%S).mp4"
 if [ "$MODE" = "full" ]; then
     # -o explícito: con 2+ monitores wf-recorder pregunta y falla sin TTY.
     # Foco primero, si no el primer monitor disponible (portable entre equipos).
-    OUT_MON=$(hyprctl monitors -j 2>/dev/null | jq -r '((.[] | select(.focused==1) | .name) // .[0].name) // empty' 2>/dev/null)
+    if command -v jq >/dev/null 2>&1; then
+        OUT_MON=$(hyprctl monitors -j 2>/dev/null | jq -r '((.[] | select(.focused==1) | .name) // .[0].name) // empty' 2>/dev/null)
+    else
+        # Fallback sin jq: parsear salida de texto de hyprctl
+        OUT_MON=$(hyprctl monitors 2>/dev/null | awk '/^Monitor /{mon=$2} /focused: yes/{print mon; exit} END{if(!mon) print "eDP-1"}')
+    fi
     [ -z "$OUT_MON" ] && OUT_MON="eDP-1"
     notify-send -e -u low -i video-x-generic "Grabador de Pantalla" "Grabación iniciada ($OUT_MON)"
     exec wf-recorder -o "$OUT_MON" -f "$OUT"
