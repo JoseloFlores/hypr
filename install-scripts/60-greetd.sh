@@ -42,7 +42,8 @@ if [ "$GREETER" = "noctalia" ]; then
 
     # Defaults del login: usuario + sesión Hyprland + teclado español.
     # El Sync de Noctalia (sync.toml) y la UI nunca tocan este archivo.
-    if command -v noctalia-greeter >/dev/null 2>&1; then
+    # Usamos ruta absoluta porque el binario acaba de instalarse y 'command -v' puede no verlo.
+    if [ -x /usr/bin/noctalia-greeter ] || command -v noctalia-greeter >/dev/null 2>&1; then
         mkdir -p /var/lib/noctalia-greeter
         cat > /var/lib/noctalia-greeter/greeter.toml <<EOF
 [session]
@@ -62,9 +63,11 @@ EOF
         log "-> greeter.toml (usuario $REAL_USER, sesión Hyprland, teclado es)"
         # Sync sin contraseña para el usuario (el primer Sync se hace
         # tras el primer login: Settings → Security → Noctalia Greeter).
-        noctalia-greeter passwordless-sync enable "$REAL_USER" 2>/dev/null \
+        /usr/bin/noctalia-greeter passwordless-sync enable "$REAL_USER" 2>/dev/null \
             && log "-> passwordless-sync para $REAL_USER" \
             || log_warn "passwordless-sync pendiente (ejecuta tras instalar: sudo noctalia-greeter passwordless-sync enable $REAL_USER)"
+    else
+        log_warn "noctalia-greeter binario no encontrado tras instalación, greeter.toml no creado"
     fi
 else
     log "-> GREETER=tuigreet: solo pantalla texto (config.toml)"
