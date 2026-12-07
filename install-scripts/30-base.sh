@@ -50,11 +50,20 @@ run_cmd systemctl enable bluetooth || true
 # mako-notifier: instalado solo para satisfacer virtual package notification-daemon
 # (evita que blueman arrastre cinnamon). Noctalia sirve notificaciones.
 # Prevenir autostart explícitamente (systemd user unit o xdg autostart).
-run_cmd systemctl --global disable mako-notifier 2>/dev/null || true
-run_cmd systemctl --global mask mako-notifier 2>/dev/null || true
-# También deshabilitar xdg autostart si existe
-for autostart in /etc/xdg/autostart/mako-notifier.desktop /usr/share/applications/mako-notifier.desktop; do
-    [ -f "$autostart" ] && sed -i '/^Hidden=/d; /^NoDisplay=/d; s/^/Hidden=true\nNoDisplay=true\n/' "$autostart" 2>/dev/null || true
+run_cmd systemctl --global disable mako mako-notifier 2>/dev/null || true
+run_cmd systemctl --global mask mako mako-notifier 2>/dev/null || true
+# También deshabilitar xdg autostart si existe (insertar una sola vez, dentro
+# del grupo [Desktop Entry]; NO prefijar cada línea del archivo). El paquete se
+# llama mako-notifier pero el binario/escritorio puede ser mako.desktop.
+for autostart in \
+    /etc/xdg/autostart/mako.desktop /etc/xdg/autostart/mako-notifier.desktop \
+    /usr/share/applications/mako.desktop /usr/share/applications/mako-notifier.desktop; do
+    [ -f "$autostart" ] || continue
+    sed -i '/^Hidden=/d; /^NoDisplay=/d' "$autostart" 2>/dev/null || true
+    if grep -q '^\[Desktop Entry\]' "$autostart" 2>/dev/null; then
+        sed -i '/^\[Desktop Entry\]/a Hidden=true' "$autostart" 2>/dev/null || true
+        sed -i '/^\[Desktop Entry\]/a NoDisplay=true' "$autostart" 2>/dev/null || true
+    fi
 done
 
 if [ "$DRY_RUN" = "1" ]; then

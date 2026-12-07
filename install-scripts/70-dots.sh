@@ -34,29 +34,33 @@ for src in confirm_power.sh auto_timezone.sh screen_recorder.sh; do
         chmod +x "$DOTS_CONF/hypr/$src" 2>/dev/null || true
     fi
 done
-# plugins-apply.sh y capture-apply.sh viven en noctalia/ del repo (no en install-scripts/).
-if [ -f "$SCRIPT_DIR/../noctalia/plugins-apply.sh" ]; then
-    sudo -u "$REAL_USER" env HOME="$USER_HOME" cp -f "$SCRIPT_DIR/../noctalia/plugins-apply.sh" "$DOTS_CONF/hypr/noctalia-plugins-apply.sh"
+# plugins-apply.sh y capture-apply.sh viven en noctalia/ del repo (SCRIPT_DIR=REPO_ROOT).
+if [ -f "$SCRIPT_DIR/noctalia/plugins-apply.sh" ]; then
+    sudo -u "$REAL_USER" env HOME="$USER_HOME" cp -f "$SCRIPT_DIR/noctalia/plugins-apply.sh" "$DOTS_CONF/hypr/noctalia-plugins-apply.sh"
     chmod +x "$DOTS_CONF/hypr/noctalia-plugins-apply.sh" 2>/dev/null || true
 fi
-if [ -f "$SCRIPT_DIR/../noctalia/capture-apply.sh" ]; then
-    sudo -u "$REAL_USER" env HOME="$USER_HOME" cp -f "$SCRIPT_DIR/../noctalia/capture-apply.sh" "$DOTS_CONF/hypr/capture-apply.sh"
+if [ -f "$SCRIPT_DIR/noctalia/capture-apply.sh" ]; then
+    sudo -u "$REAL_USER" env HOME="$USER_HOME" cp -f "$SCRIPT_DIR/noctalia/capture-apply.sh" "$DOTS_CONF/hypr/capture-apply.sh"
     chmod +x "$DOTS_CONF/hypr/capture-apply.sh" 2>/dev/null || true
 fi
 # Primer Sync del login Noctalia Greeter (se ejecuta tras el primer login).
-if [ -f "$SCRIPT_DIR/../noctalia/greeter-sync-apply.sh" ]; then
-    sudo -u "$REAL_USER" env HOME="$USER_HOME" cp -f "$SCRIPT_DIR/../noctalia/greeter-sync-apply.sh" "$DOTS_CONF/hypr/greeter-sync-apply.sh"
+if [ -f "$SCRIPT_DIR/noctalia/greeter-sync-apply.sh" ]; then
+    sudo -u "$REAL_USER" env HOME="$USER_HOME" cp -f "$SCRIPT_DIR/noctalia/greeter-sync-apply.sh" "$DOTS_CONF/hypr/greeter-sync-apply.sh"
     chmod +x "$DOTS_CONF/hypr/greeter-sync-apply.sh" 2>/dev/null || true
 fi
 # Parche wf-recorder del plugin region-recorder (lo aplica noctalia-plugins-apply.sh;
 # se versiona aquí porque el caché materialized de Noctalia se regenera en cada install).
-if [ -d "$SCRIPT_DIR/../noctalia/plugins" ]; then
+if [ -d "$SCRIPT_DIR/noctalia/plugins" ]; then
     sudo -u "$REAL_USER" env HOME="$USER_HOME" mkdir -p "$DOTS_CONF/hypr/noctalia-plugins"
-    for pf in "$SCRIPT_DIR"/../noctalia/plugins/*.patch; do
+    for pf in "$SCRIPT_DIR"/noctalia/plugins/*.patch; do
         [ -f "$pf" ] || continue
         sudo -u "$REAL_USER" env HOME="$USER_HOME" cp -f "$pf" "$DOTS_CONF/hypr/noctalia-plugins/"
     done
-    log "-> noctalia-plugins-apply.sh + parches en $DOTS_CONF/hypr/"
+    # Fuente de plugins locales: el capture-apply.sh desplegado en ~/.config/hypr
+    # busca el plugin en ~/.config/noctalia/plugins (no en el repo tras instalar).
+    sudo -u "$REAL_USER" env HOME="$USER_HOME" mkdir -p "$DOTS_CONF/noctalia/plugins"
+    sudo -u "$REAL_USER" env HOME="$USER_HOME" cp -a "$SCRIPT_DIR/noctalia/plugins/." "$DOTS_CONF/noctalia/plugins/"
+    log "-> noctalia-plugins-apply.sh + parches + plugins fuente en $DOTS_CONF/hypr/"
 fi
 
 # wlogout layout (style.css lo genera el template Noctalia al iniciar sesión;
@@ -98,9 +102,9 @@ if [ -f "$SCRIPT_DIR/NOCTALIA_COMANDOS.md" ]; then
 fi
 
 # hypr-mgr CLI (symlink a ~/.local/bin/hypr-mgr)
-if [ -f "$SCRIPT_DIR/../bin/hypr-mgr" ]; then
+if [ -f "$SCRIPT_DIR/bin/hypr-mgr" ]; then
     sudo -u "$REAL_USER" env HOME="$USER_HOME" mkdir -p "$USER_HOME/.local/bin"
-    sudo -u "$REAL_USER" env HOME="$USER_HOME" ln -sf "$SCRIPT_DIR/../bin/hypr-mgr" "$USER_HOME/.local/bin/hypr-mgr"
+    sudo -u "$REAL_USER" env HOME="$USER_HOME" ln -sf "$SCRIPT_DIR/bin/hypr-mgr" "$USER_HOME/.local/bin/hypr-mgr"
     log "-> hypr-mgr enlazado en ~/.local/bin/hypr-mgr"
 fi
 
@@ -213,10 +217,10 @@ if [ "$GPU_TYPE" = "nvidia" ] && [ -f "$HYPR_CONF" ]; then
 fi
 
 # --- Wallpapers descargables (no versionados) ---
-# WALLPAPER_URL: zip o jpg suelto. WALLPAPER_DIR: destino (~/Imagenes/wallpapers/wallpaper).
+# WALLPAPER_URL: zip o jpg suelto. WALLPAPER_DIR: destino (~/Imágenes/wallpapers/wallpaper).
 # Defensa: si WALLPAPER_DIR apunta a /root (HOME de sudo), se re-resuelve al usuario real.
-WALLPAPER_DIR="${WALLPAPER_DIR:-$USER_HOME/Imagenes/wallpapers/wallpaper}"
-[[ "$WALLPAPER_DIR" == /root/* ]] && WALLPAPER_DIR="$USER_HOME/Imagenes/wallpapers/wallpaper"
+WALLPAPER_DIR="${WALLPAPER_DIR:-$USER_HOME/Imágenes/wallpapers/wallpaper}"
+[[ "$WALLPAPER_DIR" == /root/* ]] && WALLPAPER_DIR="$USER_HOME/Imágenes/wallpapers/wallpaper"
 WALLPAPER_URL="${WALLPAPER_URL:-}"
 if [ -n "$WALLPAPER_URL" ]; then
     sudo -u "$REAL_USER" env HOME="$USER_HOME" mkdir -p "$WALLPAPER_DIR"

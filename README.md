@@ -133,7 +133,7 @@ sudo ./install-scripts/70-dots.sh                 # módulo suelto
 |---|---|
 | `10-repos` | Deja APT fino + backports + repo Noctalia + pin para `noctalia-greeter` |
 | `20-drivers` | Microcode, Mesa/VA-API según tu GPU, firmware |
-| `30-base` | Apps del día a día: Thunar, `imv` + `mpv`, Firefox, Foot, capturas, Bluetooth, sonido… |
+| `30-base` | Base del sistema: PipeWire/WirePlumber, BlueZ, portales xdg, keyring, capturas (grim/slurp/swappy/wf-recorder), cliphist, brightnessctl, fuentes base… |
 | `40-hypr` | Hyprland + lock + idle + polkit + greetd |
 | `50-fonts` | Meslo Nerd Font + símbolos, en tu `~/.local/share/fonts` |
 | `60-greetd` | Login gráfico Noctalia (`GREETER=tuigreet` = texto en `tty1`) + `greeter.toml` (usuario/sesión/teclado es) |
@@ -144,11 +144,12 @@ sudo ./install-scripts/70-dots.sh                 # módulo suelto
 | `95-grub` | GRUB gráfico de Debian |
 | `99-final-check` | Te dice si quedó `COMPLETADA` o falta algo |
 
-Detalles del lote base (`30-base`, todo desactivable por preset):
+Detalles de `30-base` y de la fase de opcionales:
 
-- `thunar thunar-archive-plugin thunar-volman xarchiver tumbler ffmpegthumbnailer` (`INSTALL_THUNAR=OFF` lo salta) + `LANG=es_ES.UTF-8 xdg-user-dirs-update --force` para tener `~/Imágenes`, `~/Documentos`… en español
-- `imv mpv` (`INSTALL_MEDIA=OFF` lo salta), `firefox-esr` (`INSTALL_FIREFOX=OFF` lo salta), `thunderbird` solo si `INSTALL_THUNDERBIRD=ON`
-- `foot grim slurp swappy wf-recorder`, `wl-clipboard cliphist brightnessctl playerctl`, `nwg-look`, `mako-notifier` (solo para que Bluetooth no arrastre `cinnamon`; nunca se muestra, las notificaciones las da Noctalia)
+- `30-base` instala la base común: `pipewire`/`wireplumber`, `bluez` + `blueman`, `xdg-desktop-portal*`, `gnome-keyring`, capturas (`grim slurp swappy wf-recorder`), `wl-clipboard`/`cliphist`, `brightnessctl`/`playerctl`, `nwg-look`, fuentes base y `mako-notifier` (solo para satisfacer el virtual `notification-daemon` de `blueman`; nunca se muestra: las notificaciones las da Noctalia).
+- Terminal (`foot`/`alacritty`/`kitty`), gestor de archivos (`thunar`/`nemo`/`nautilus`), navegador (`firefox-esr`/`chromium`) y dev tools (`neovim`/`vscode`/`docker`/`flatpak`) se instalan en la **fase de opcionales** (un solo `apt-get` con `eatmydata`), no en `30-base`. Los presets `INSTALL_THUNAR=OFF` e `INSTALL_FIREFOX=OFF` cambian los defaults de los menús.
+- `LANG=es_ES.UTF-8 xdg-user-dirs-update --force` crea `~/Imágenes`, `~/Documentos`, `~/Vídeos`… en español.
+- `imv`/`mpv` **no** los instala el instalador (usa el reproductor que prefieras).
 
 > Al entrar, verifica: `hyprland --verify-config` → `config ok` y `noctalia config validate` → `✓ Config is valid`.
 

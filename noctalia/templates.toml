@@ -39,9 +39,9 @@ post_hook = "pkill -SIGUSR1 nvim"
 
 # Fondo: Noctalia dibuja el wallpaper (swaybg jubilado).
 # El directorio lo crea 70-dots.sh y se llena vía WALLPAPER_URL (no versionado).
-# Sin tilde para compatibilidad con locales C/POSIX.
+# Misma ruta que install.sh/70-dots.sh/README (~/Imágenes con tilde, locale es_ES.UTF-8).
 [wallpaper]
-directory = "~/Imagenes/wallpapers/wallpaper"
+directory = "~/Imágenes/wallpapers/wallpaper"
 
 [wallpaper.automation]
 enabled = true

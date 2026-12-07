@@ -121,6 +121,11 @@ apt_install_eatmydata() {
         echo "[DRY-RUN] eatmydata apt-get install -y --no-install-recommends $*" | tee -a "$LOG"
         return 0
     fi
+    # En --unattended bootstrap_tools no instala eatmydata: si falta, usar apt normal.
+    if ! command -v eatmydata >/dev/null 2>&1; then
+        apt_install_resilient "$@"
+        return $?
+    fi
     local max_attempts=5
     local attempt=1
     local delay=4

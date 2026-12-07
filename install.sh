@@ -201,9 +201,16 @@ if [ -z "${WALLPAPER_DIR:-}" ] || [[ "${WALLPAPER_DIR:-}" == /root/* ]]; then
     WALLPAPER_DIR="$USER_HOME/Imágenes/wallpapers/wallpaper"
 fi
 
+# 71-noctalia/99-final-check leen INSTALL_NOCTALIA; el orquestador usa NOCTALIA
+# para el skip de módulo. Derivar uno del otro para que preset.minimal funcione.
+INSTALL_NOCTALIA="${INSTALL_NOCTALIA:-$NOCTALIA}"
+
 export REPO_ROOT SCRIPT_DIR LOG_DIR DRY_RUN OS_CODENAME REAL_USER USER_HOME GPU_TYPE
 export NVIDIA_MODE INSTALL_THUNAR INSTALL_MEDIA INSTALL_INPUT_GROUP INSTALL_GRUB_THEME
 export INSTALL_FIREFOX INSTALL_THUNDERBIRD WALLPAPER_URL WALLPAPER_DIR GREETER
+# Opciones que los módulos leen en subprocesos (si no se exportan, el preset se ignora)
+export NOCTALIA INSTALL_NOCTALIA NOCTALIA_PLUGINS NOCTALIA_BAR_MONITOR PLUGIN_PATCH
+export RESET_NETWORK INSTALL_ZSH_EXTRA FORCE_DOTS FORCE_FONTS
 # Nuevos exports para opcionales
 export TERM_CHOICE FM_CHOICE BROWSER_CHOICE
 export DEV_CHOICES HW_CHOICES

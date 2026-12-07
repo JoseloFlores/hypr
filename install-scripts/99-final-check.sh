@@ -28,7 +28,7 @@ if [ "$GREETER" = "noctalia" ]; then
 else
     GREET_PKGS="$GREET_PKGS tuigreet"
 fi
-for p in noctalia hyprland $GREET_PKGS foot network-manager brightnessctl wl-clipboard; do
+for p in noctalia hyprland $GREET_PKGS network-manager brightnessctl wl-clipboard; do
     check_pkg "$p"
 done
 
@@ -38,7 +38,7 @@ if [ "$GREETER" = "noctalia" ]; then
 else
     GREET_BINS="$GREET_BINS tuigreet"
 fi
-for b in $GREET_BINS noctalia foot hyprlock hypridle nmcli brightnessctl; do
+for b in $GREET_BINS noctalia hyprlock hypridle nmcli brightnessctl; do
     if command -v "$b" >/dev/null 2>&1; then
         echo "[OK] bin $b: $(command -v "$b")"
     else
@@ -46,6 +46,17 @@ for b in $GREET_BINS noctalia foot hyprlock hypridle nmcli brightnessctl; do
         bins_missing+=("$b")
     fi
 done
+
+# Terminal configurada en hyprland.conf (foot/alacritty/kitty/none son válidas).
+_term="$(grep -m1 -E '^\$terminal[[:space:]]*=' "${USER_HOME:-$HOME}/.config/hypr/hyprland.conf" 2>/dev/null \
+    | sed -E 's/^\$terminal[[:space:]]*=[[:space:]]*//')"
+_term="${_term:-foot}"
+if command -v "$_term" >/dev/null 2>&1; then
+    echo "[OK] terminal $_term: $(command -v "$_term")"
+else
+    echo "[FALTA] terminal '$_term' (definida en hyprland.conf) no está en PATH"
+    bins_missing+=("$_term")
+fi
 
 # Noctalia (informativo: no bloquea el GREAT!, cubre INSTALL_NOCTALIA=OFF)
 if [ "${INSTALL_NOCTALIA:-ON}" = "OFF" ]; then

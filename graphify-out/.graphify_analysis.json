@@ -221,7 +221,7 @@
     ]
   },
   "cohesion": {
-    "0": 0.19117647058823528,
+    "0": 0.21323529411764705,
     "1": 0.47435897435897434,
     "2": 0.37777777777777777,
     "3": 0.2777777777777778,
@@ -277,6 +277,26 @@
       "degree": 5
     },
     {
+      "id": "install_scripts_global_functions_log_warn",
+      "label": "log_warn()",
+      "degree": 5
+    },
+    {
+      "id": "install_scripts_global_functions_log_error",
+      "label": "log_error()",
+      "degree": 5
+    },
+    {
+      "id": "install_scripts_global_functions_apt_install_resilient",
+      "label": "apt_install_resilient()",
+      "degree": 5
+    },
+    {
+      "id": "install_scripts_global_functions_apt_install_eatmydata",
+      "label": "apt_install_eatmydata()",
+      "degree": 5
+    },
+    {
       "id": "noctalia_plugins_apply_sh__entry",
       "label": "plugins-apply.sh script",
       "degree": 5
@@ -289,26 +309,6 @@
     {
       "id": "noctalia_plugins_capture_widget_onipc",
       "label": "onIpc()",
-      "degree": 4
-    },
-    {
-      "id": "install_scripts_global_functions_apt_install_resilient",
-      "label": "apt_install_resilient()",
-      "degree": 4
-    },
-    {
-      "id": "install_scripts_global_functions_common_init",
-      "label": "common_init()",
-      "degree": 4
-    },
-    {
-      "id": "install_scripts_global_functions_log_error",
-      "label": "log_error()",
-      "degree": 4
-    },
-    {
-      "id": "install_scripts_global_functions_log_warn",
-      "label": "log_warn()",
       "degree": 4
     }
   ],
@@ -325,21 +325,8 @@
       "why": "connects across different repos/directories; bridges separate communities"
     }
   ],
-  "questions": [
-    {
-      "type": "bridge_node",
-      "question": "Why does `apt_install_eatmydata()` connect `Global_functions.sh` to `install.sh`?",
-      "why": "High betweenness centrality (0.001) - this node is a cross-community bridge."
-    },
-    {
-      "type": "isolated_nodes",
-      "question": "What connects `PRESET_SKIPS`, `GTK_A11Y`, `PATH` to the rest of the system?",
-      "why": "4 weakly-connected nodes found - possible missing edges."
-    },
-    {
-      "type": "bridge_node",
-      "question": "Why does `install_optionals()` connect `install.sh` to `Global_functions.sh`?",
-      "why": "High betweenness centrality (0.001) - this node is a cross-community bridge."
-    }
-  ]
+  "tokens": {
+    "input": 0,
+    "output": 0
+  }
 }

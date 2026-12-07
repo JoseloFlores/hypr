@@ -16,8 +16,10 @@
 set -eo pipefail
 
 SELF_DIR="$(dirname "$(readlink -f "$0")")"
-REAL_USER="$(logname 2>/dev/null || echo "$USER")"
-USER_HOME="$(getent passwd "$REAL_USER" | cut -d: -f6)"
+# Respetar REAL_USER/USER_HOME heredados (install.sh los exporta); logname puede
+# devolver otro usuario bajo `sudo -u`.
+REAL_USER="${REAL_USER:-$(logname 2>/dev/null || echo "$USER")}"
+USER_HOME="${USER_HOME:-$(getent passwd "$REAL_USER" | cut -d: -f6)}"
 [ -z "$USER_HOME" ] || [ ! -d "$USER_HOME" ] && USER_HOME="$HOME"
 
 PLUGIN_ID="jo/capture"

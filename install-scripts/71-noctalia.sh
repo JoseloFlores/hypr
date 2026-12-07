@@ -25,7 +25,7 @@ apt_install_resilient upower power-profiles-daemon brightnessctl cliphist wl-cli
 
 if [ "$DRY_RUN" = "1" ]; then
     echo "[DRY-RUN] suite $NOCTALIA_SUITE -> /etc/apt/sources.list.d/$NOCTALIA_SUITE.sources + apt update + apt install noctalia" | tee -a "$LOG"
-    echo "[DRY-RUN] deploy noctalia/*.toml a $USER_HOME/.config/noctalia + ~/Vídeos/Recordings + NOCTALIA_PLUGINS apply + noctalia --version + config validate" | tee -a "$LOG"
+    echo "[DRY-RUN] deploy noctalia/*.toml a $USER_HOME/.config/noctalia + ~/Vídeos/Recordings + jo/capture apply + noctalia --version + config validate" | tee -a "$LOG"
     exit 0
 fi
 
@@ -70,18 +70,19 @@ chown -R "$REAL_USER":"$REAL_USER" "$USER_HOME/Pictures/Capturas" 2>/dev/null ||
 sudo -u "$REAL_USER" env HOME="$USER_HOME" mkdir -p "$USER_HOME/Vídeos/Recordings"
 chown -R "$REAL_USER":"$REAL_USER" "$USER_HOME/Vídeos/Recordings" 2>/dev/null || true
 
-# --- Plugins Noctalia del repo (region-recorder + parche wf-recorder) ---
-# Best-effort: si Noctalia no corre aún, deja settings.toml listo y avisa re-ejecutar.
+# --- Plugin Noctalia del repo (jo/capture: foto + vídeo) ---
+# Best-effort: si Noctalia aún no arrancó no existe settings.toml; deja el plugin
+# copiado en ~/.local/share y avisa de re-ejecutar tras el primer login.
+# region-recorder (plugins-apply.sh) es legado; no se ejecuta aquí (ver AGENTS.md).
 if [ "${NOCTALIA_PLUGINS:-ON}" = "OFF" ]; then
     log "Plugins Noctalia desactivados por preset (NOCTALIA_PLUGINS=OFF), se omite."
 elif [ "$DRY_RUN" = "1" ]; then
-    echo "[DRY-RUN] NOCTALIA_PLUGINS apply (settings merge + enable + patch + reload)" | tee -a "$LOG"
-elif [ -f "$SCRIPT_DIR/../noctalia/plugins-apply.sh" ]; then
-    sudo -u "$REAL_USER" env HOME="$USER_HOME" \
-        NOCTALIA_PLUGINS=ON REPO_ROOT="$(dirname "$SCRIPT_DIR")" DRY_RUN=0 \
-        bash "$SCRIPT_DIR/../noctalia/plugins-apply.sh" >>"$LOG" 2>&1 \
-        && log "-> plugins Noctalia aplicados" \
-        || log_warn "plugins-apply.sh no completó (¿Noctalia sin arrancar?). Re-ejecuta tras el primer login: ~/.config/hypr/noctalia-plugins-apply.sh"
+    echo "[DRY-RUN] jo/capture apply (copia plugin + settings merge + enable + reload)" | tee -a "$LOG"
+elif [ -f "$SCRIPT_DIR/noctalia/capture-apply.sh" ]; then
+    sudo -u "$REAL_USER" env HOME="$USER_HOME" REAL_USER="$REAL_USER" USER_HOME="$USER_HOME" \
+        bash "$SCRIPT_DIR/noctalia/capture-apply.sh" >>"$LOG" 2>&1 \
+        && log "-> plugin jo/capture aplicado" \
+        || log_warn "capture-apply.sh no completó (¿Noctalia sin arrancar?). Re-ejecuta tras el primer login: ~/.config/hypr/capture-apply.sh"
 fi
 
 # --- GTK oscuro base (los templates gtk3/gtk4 de Noctalia ponen los colores) ---
