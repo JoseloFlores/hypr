@@ -1,24 +1,41 @@
-id = "jo/updates-debian"
+id = "JoseloFlores/updates-debian"
 name = "Updates Debian"
-version = "1.0.0"
-plugin_api = 9
-author = "jo"
+version = "1.1.0"
+plugin_api = 14
+author = "JoseloFlores"
 license = "MIT"
 icon = "cloud-download"
-description = "Muestra el numero de actualizaciones .deb y flatpak. Al hacer clic abre alacritty para instalarlas."
-tags = ["utility", "debian", "updates"]
-dependencies = ["apt-get", "flatpak", "alacritty"]
+description = "Muestra y gestiona actualizaciones .deb (sistema + backports) y Flatpak en Debian."
+tags = ["utility", "debian", "updates", "flatpak"]
+dependencies = ["apt-get", "flatpak"]
 
-[[widget]]
-id = "updates"
-entry = "widget.luau"
+[[setting]]
+key = "enable_system"
+type = "bool"
+label_key = "settings.enable_system.label"
+description_key = "settings.enable_system.description"
+default = true
 
-  [[widget.setting]]
-  key = "show_count"
-  type = "bool"
-  label_key = "settings.show_count.label"
-  description_key = "settings.show_count.description"
-  default = true
+[[setting]]
+key = "enable_backports"
+type = "bool"
+label_key = "settings.enable_backports.label"
+description_key = "settings.enable_backports.description"
+default = true
+
+[[setting]]
+key = "backports_suite"
+type = "string"
+label_key = "settings.backports_suite.label"
+description_key = "settings.backports_suite.description"
+default = "trixie-backports"
+
+[[setting]]
+key = "enable_flatpak"
+type = "bool"
+label_key = "settings.enable_flatpak.label"
+description_key = "settings.enable_flatpak.description"
+default = true
 
 [[setting]]
 key = "interval_minutes"
@@ -28,13 +45,6 @@ description_key = "settings.interval_minutes.description"
 default = 30
 min = 5
 max = 720
-
-[[setting]]
-key = "include_flatpak"
-type = "bool"
-label_key = "settings.include_flatpak.label"
-description_key = "settings.include_flatpak.description"
-default = true
 
 [[setting]]
 key = "notify_on_updates"
@@ -56,3 +66,19 @@ type = "bool"
 label_key = "settings.auto_yes.label"
 description_key = "settings.auto_yes.description"
 default = true
+
+[[service]]
+id = "service"
+entry = "service.lua"
+
+[[panel]]
+id = "panel"
+entry = "panel.lua"
+
+[[widget]]
+id = "updates"
+entry = "widget.luau"
+
+  # Libera el boton medio para que llegue a onClick (abre el panel).
+  [widget.actions]
+  middle = "none"

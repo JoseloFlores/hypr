@@ -29,7 +29,9 @@ INSTALL_THUNAR="ON"
 INSTALL_MEDIA="ON"
 INSTALL_INPUT_GROUP="ON"
 INSTALL_GRUB_THEME="ON"
-# Navegador usable en netinst limpia (firefox-esr Debian). Chrome/spotify van post-setup manual.
+# Navegador usable en netinst limpia (firefox-esr Debian).
+# Chrome, Spotify, Flatpak/GNOME Software, zsh/OMZ/p10k y wallpapers externos
+# van post-setup manual (ver README > Pasos manuales).
 INSTALL_FIREFOX="ON"
 # Thunderbird opcional (OFF = no autostart ni binds; hyprland.conf lo trae comentado).
 INSTALL_THUNDERBIRD="OFF"

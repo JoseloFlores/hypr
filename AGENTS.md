@@ -22,6 +22,7 @@ En la sesión desplegada: `hyprland --verify-config` y `noctalia config validate
 - `install.sh` ejecuta `install-scripts/NN-*.sh` en orden. Cada módulo es idempotente, hace `source .../Global_functions.sh` y `common_init "<nombre>"`.
 - Módulo nuevo: registrarlo en `ALL_MODULES` (`install.sh`) y `DEFAULT_MODULES` (`dry-run-build.sh`). El nombre sin `.sh` es el que usan `--only/--skip`.
 - Un fallo de un módulo core aborta, salvo `71-noctalia` (no bloqueante: siempre sale 0 y deja `Install-Logs/noctalia-missing.flag`). En tail, un fallo de `95-grub`/`99-final-check` aborta; `99` solo devuelve 1 si falta Hyprland (instalación incompleta).
+- La fase de opcionales (`install_optionals`) **no aborta**: si falla, se registra un `WARN` y siguen los tail. Si `FM_CHOICE=nautilus`, adelanta `libxkbregistry0` de backports para evitar el conflicto con `libxkbcommon` de Hyprland.
 - Presets = Bash sourceado (`ON`/`OFF`), no un formato de datos.
 - Logs: `install.log` + `Install-Logs/NN-*.log` (gitignored). `dry-run-build.sh` escribe `Install-Logs/build-dry-run-*.log`.
 - `99-final-check` no respeta `DRY_RUN`: solo reporta, pero puede devolver 1 si falta Hyprland.
@@ -34,9 +35,10 @@ En la sesión desplegada: `hyprland --verify-config` y `noctalia config validate
 
 ## Dotfiles (70-dots)
 - Fuente de verdad: el repo. `70-dots.sh` copia a `~/.config`; aplica cambios con `sudo ./install.sh --only 70-dots` o el módulo suelto.
-- Sobrescribe `hyprland.conf`, `hypridle.conf`, `systemd/user/*`, layout de wlogout y `noctalia/templates|hooks/`. No pisa `~/.config/nvim` existente, `noctalia/*.toml` ni `foot.ini` ya presentes.
+- Sobrescribe `hyprland.conf`, `hypridle.conf`, `systemd/user/*`, layout de wlogout y `noctalia/templates|hooks/`. No pisa `~/.config/nvim` existente, `noctalia/*.toml`, `foot.ini` ni `~/.config/hypr/local.conf` ya presentes.
+- `hyprland.conf` carga `~/.config/hypr/local.conf` después de las variables y antes de los keybinds. `70-dots.sh` lo siembra desde `local.conf.example` solo si falta, migra los `monitor=`/`$terminal`/`$fileManager`/`$browser` del `hyprland.conf` anterior y nunca lo sobrescribe: ahí van monitor, apps y binds propios.
 - La copia desplegada puede tener ajustes locales (monitores, binds, apps) que el repo portable no tiene. No sincronices `~/.config` de vuelta sin distinguir lo intencional.
-- Terminal: `hyprland.conf` usa `$terminal = foot`. La fase de opcionales de `install.sh` ajusta `$terminal` a la elección (`foot`/`alacritty`/`kitty`, default `foot`) y es la que instala el paquete; `70-dots.sh` **no** reescribe el terminal.
+- Terminal: `hyprland.conf` usa `$terminal = foot`. La fase de opcionales de `install.sh` ajusta `$terminal`, `$fileManager` y `$browser` a la elección del menú; `70-dots.sh` **no** reescribe esas variables.
 
 ## Noctalia
 - `~/.local/state/noctalia/settings.toml` (GUI) gana sobre `~/.config/noctalia/*.toml`. El repo despliega `templates.toml` y `bar-monitors.toml`.

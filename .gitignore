@@ -9,3 +9,5 @@ wallpaper.jpg
 wallpapers/
 # wlogout/style.css lo genera el template Noctalia (solo layout + icons/ van en git)
 wlogout/style.css
+# Overrides locales de Hyprland (se siembran en ~/.config/hypr/local.conf, no en el repo)
+local.conf

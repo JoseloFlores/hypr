@@ -7,7 +7,7 @@ common_init "70-dots"
 log "7/10 Desplegando configuraciones en $USER_HOME/.config..."
 
 if [ "$DRY_RUN" = "1" ]; then
-    echo "[DRY-RUN] cp hyprland.conf hypridle.conf foot.ini noctalia/{*.toml,templates,hooks} noctalia/plugins-apply.sh+plugins/*.patch systemd/user/* wlogout/layout+icons scripts a $USER_HOME/.config + wallpapers download (\$WALLPAPER_URL -> \$WALLPAPER_DIR)" | tee -a "$LOG"
+    echo "[DRY-RUN] cp hyprland.conf hypridle.conf foot.ini noctalia/{*.toml,templates,hooks} noctalia/plugins-apply.sh+plugins/*.patch systemd/user/* wlogout/layout+icons scripts a $USER_HOME/.config + local.conf (si falta; migra overrides actuales) + wallpapers download (\$WALLPAPER_URL -> \$WALLPAPER_DIR)" | tee -a "$LOG"
     exit 0
 fi
 
@@ -15,6 +15,53 @@ DOTS_CONF="$USER_HOME/.config"
 sudo -u "$REAL_USER" env HOME="$USER_HOME" mkdir -p \
     "$DOTS_CONF/hypr" "$DOTS_CONF/noctalia" "$DOTS_CONF/foot" \
     "$DOTS_CONF/systemd/user" "$DOTS_CONF/wlogout"
+
+# Overrides locales: antes de pisar hyprland.conf, si no existe local.conf,
+# sembrarlo desde local.conf.example + los overrides activos del hyprland.conf actual.
+# Se crea una sola vez y nunca se pisa.
+LOCAL_CONF="$DOTS_CONF/hypr/local.conf"
+if [ ! -f "$LOCAL_CONF" ]; then
+    tmp_local="$(mktemp)"
+    {
+        if [ -f "$SCRIPT_DIR/local.conf.example" ]; then
+            cat "$SCRIPT_DIR/local.conf.example"
+        else
+            echo "# Overrides locales de Hyprland"
+        fi
+        prev_conf="$DOTS_CONF/hypr/hyprland.conf"
+        if [ -f "$prev_conf" ]; then
+            # Valor de una variable ($terminal, $fileManager, $browser) en un conf.
+            _var_value() {
+                grep -E "^\\\$$1[[:space:]]*=" "$2" 2>/dev/null \
+                    | head -n1 \
+                    | sed -E 's/^[^=]*=[[:space:]]*//; s/[[:space:]]*#.*$//; s/[[:space:]]+$//'
+            }
+            migrado=""
+            for var in terminal fileManager browser; do
+                prev_val="$(_var_value "$var" "$prev_conf")"
+                repo_val="$(_var_value "$var" "$SCRIPT_DIR/hyprland.conf")"
+                # Solo migra si el usuario la cambió a mano respecto del default del repo.
+                # Los valores puestos por el menú (instalador) no se congelan.
+                if [ -n "$prev_val" ] && [ "$prev_val" != "$repo_val" ]; then
+                    migrado+="\$$var = $prev_val"$'\n'
+                fi
+            done
+            # Monitores: solo los específicos; el fallback genérico sigue en el repo.
+            monitores="$(grep -E '^monitor[[:space:]]*=' "$prev_conf" 2>/dev/null \
+                | grep -vE '^monitor[[:space:]]*=[[:space:]]*,' || true)"
+            if [ -n "$migrado$monitores" ]; then
+                echo ""
+                echo "# Migrado automáticamente por 70-dots desde tu hyprland.conf anterior:"
+                [ -n "$migrado" ] && printf '%s' "$migrado"
+                [ -n "$monitores" ] && printf '%s\n' "$monitores"
+            fi
+        fi
+    } > "$tmp_local"
+    chmod 0644 "$tmp_local" 2>/dev/null || true
+    sudo -u "$REAL_USER" env HOME="$USER_HOME" cp -f "$tmp_local" "$LOCAL_CONF"
+    rm -f "$tmp_local"
+    log "-> local.conf creado (overrides locales preservados; edítalo si hace falta)"
+fi
 
 for src in hyprland.conf hypridle.conf; do
     if [ -f "$SCRIPT_DIR/$src" ]; then

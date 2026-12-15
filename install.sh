@@ -403,13 +403,24 @@ install_optionals() {
         return 0
     fi
 
+    # Nautilus de trixie arrastra libgnome-desktop -> libxkbregistry0 1.7.0,
+    # que no puede convivir con el libxkbcommon de backports que instala Hyprland.
+    # Adelantar el registry de backports evita el conflicto de dependencias.
+    if [ "$FM_CHOICE" = "nautilus" ]; then
+        echo "-> Asegurando libxkbregistry0 de trixie-backports (compatibilidad nautilus)..."
+        apt_hypr_stack libxkbregistry0 || log_warn "No se pudo asegurar libxkbregistry0 de backports; nautilus podría fallar"
+    fi
+
     echo "-> Instalando opcionales (${#unique_pkgs[@]} paquetes): ${unique_pkgs[*]}"
     if [ "$DRY_RUN" = "1" ]; then
         echo "[DRY-RUN] apt_install_eatmydata ${unique_pkgs[*]}" | tee -a "$LOG"
         return 0
     fi
 
-    apt_install_eatmydata "${unique_pkgs[@]}"
+    if ! apt_install_eatmydata "${unique_pkgs[@]}"; then
+        log_warn "Falló la instalación de opcionales: ${unique_pkgs[*]}"
+        return 1
+    fi
 
     # Post-install: flatpak apps (vscode)
     for dev in "${DEV_CHOICES[@]}"; do
@@ -426,6 +437,12 @@ install_optionals() {
             foot) sudo -u "$REAL_USER" env HOME="$USER_HOME" sed -i 's/\$terminal = .*/$terminal = foot/' "$hypr_conf" ;;
             alacritty) sudo -u "$REAL_USER" env HOME="$USER_HOME" sed -i 's/\$terminal = .*/$terminal = alacritty/' "$hypr_conf" ;;
             kitty) sudo -u "$REAL_USER" env HOME="$USER_HOME" sed -i 's/\$terminal = .*/$terminal = kitty/' "$hypr_conf" ;;
+        esac
+        # Ajustar gestor de archivos en hyprland.conf
+        case "$FM_CHOICE" in
+            thunar) sudo -u "$REAL_USER" env HOME="$USER_HOME" sed -i 's/\$fileManager = .*/$fileManager = thunar/' "$hypr_conf" ;;
+            nemo) sudo -u "$REAL_USER" env HOME="$USER_HOME" sed -i 's/\$fileManager = .*/$fileManager = nemo/' "$hypr_conf" ;;
+            nautilus) sudo -u "$REAL_USER" env HOME="$USER_HOME" sed -i 's/\$fileManager = .*/$fileManager = nautilus/' "$hypr_conf" ;;
         esac
         # Ajustar navegador en hyprland.conf
         case "$BROWSER_CHOICE" in
@@ -504,7 +521,11 @@ echo "-> Core completado OK"
 if [ "$FULL_INSTALL" -eq 1 ]; then
     echo ""
     echo "=== Instalando paquetes opcionales ==="
-    install_optionals
+    # Los opcionales no deben abortar la instalación: si fallan, el usuario
+    # todavía necesita que corran 95-grub y 99-final-check.
+    if ! install_optionals; then
+        log_warn "Falló la fase de opcionales; se continúa con los módulos finales."
+    fi
 else
     echo ""
     echo "-> Instalación parcial (--only): se omite fase de opcionales"

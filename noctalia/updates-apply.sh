@@ -1,9 +1,10 @@
 #!/bin/bash
-# updates-apply.sh — Despliega el plugin local jo/updates-debian y lo deja
+# updates-apply.sh — Despliega el plugin local JoseloFlores/updates-debian y lo deja
 # habilitado en Noctalia. Idempotente: re-ejecutable tras reinstall.
 #
 # Hace:
 #   1. Copia noctalia/plugins/updates-debian -> ~/.local/share/noctalia/plugins/updates-debian
+#      (Noctalia descubre plugins locales desde ~/.local/share/noctalia/plugins/)
 #   2. Merge conservador en ~/.local/state/noctalia/settings.toml (backup previo):
 #      [plugins].enabled += id, [widget.updates], "updates" en bar.default.end
 #   3. Si Noctalia corre: plugins enable -> config-reload -> validate.
@@ -20,7 +21,7 @@ REAL_USER="${REAL_USER:-$(logname 2>/dev/null || echo "$USER")}"
 USER_HOME="${USER_HOME:-$(getent passwd "$REAL_USER" | cut -d: -f6)}"
 [ -z "$USER_HOME" ] || [ ! -d "$USER_HOME" ] && USER_HOME="$HOME"
 
-PLUGIN_ID="jo/updates-debian"
+PLUGIN_ID="JoseloFlores/updates-debian"
 SETTINGS="$USER_HOME/.local/state/noctalia/settings.toml"
 DEST="$USER_HOME/.local/share/noctalia/plugins/updates-debian"
 
@@ -29,6 +30,10 @@ SRC=""
 for c in "$SELF_DIR/plugins/updates-debian" "$SELF_DIR/../noctalia/plugins/updates-debian" "$SELF_DIR/updates-debian"; do
     if [ -f "$c/plugin.toml" ]; then SRC="$c"; break; fi
 done
+if [ -z "$SRC" ]; then
+    echo "[WARN] no se encontro el plugin fuente (buscado desde $SELF_DIR)" >&2
+    exit 1
+fi
 if [ -z "$SRC" ]; then
     echo "[WARN] no se encontro el plugin fuente (buscado desde $SELF_DIR)" >&2
     exit 1
@@ -61,7 +66,7 @@ import re, sys
 path = sys.argv[1]
 src = open(path, encoding="utf-8").read()
 orig = src
-pid = "jo/updates-debian"
+pid = "JoseloFlores/updates-debian"
 
 m = re.search(r'(?m)^\[plugins\]\s*$', src)
 if m:
@@ -83,7 +88,7 @@ else:
     print("created [plugins]")
 
 if not re.search(r'(?m)^\[widget\.updates\]', src):
-    src += '\n[widget.updates]\ntype = "jo/updates-debian:updates"\n'
+    src += '\n[widget.updates]\ntype = "JoseloFlores/updates-debian:updates"\n'
     print("added [widget.updates]")
 else:
     print("[widget.updates] exists")
@@ -115,7 +120,7 @@ sleep 2
 run_as_user noctalia msg config-reload >/dev/null 2>&1 || true
 sleep 2
 if run_as_user noctalia config validate >/dev/null 2>&1; then
-    echo "[OK] updates-debian activo + config valida"
+    echo "[OK] $PLUGIN_ID activo + config valida"
 else
     echo "[WARN] validate reporta avisos; revisa settings.toml"
 fi

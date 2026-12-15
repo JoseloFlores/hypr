@@ -85,6 +85,18 @@ elif [ -f "$SCRIPT_DIR/noctalia/capture-apply.sh" ]; then
         || log_warn "capture-apply.sh no completó (¿Noctalia sin arrancar?). Re-ejecuta tras el primer login: ~/.config/hypr/capture-apply.sh"
 fi
 
+# --- Plugin Noctalia del repo (JoseloFlores/updates-debian: apt + backports + flatpak) ---
+if [ "${NOCTALIA_PLUGINS:-ON}" = "OFF" ]; then
+    log "Plugins Noctalia desactivados por preset (NOCTALIA_PLUGINS=OFF), se omite updates-debian."
+elif [ "$DRY_RUN" = "1" ]; then
+    echo "[DRY-RUN] JoseloFlores/updates-debian apply (copia plugin + settings merge + enable + reload)" | tee -a "$LOG"
+elif [ -f "$SCRIPT_DIR/noctalia/updates-apply.sh" ]; then
+    sudo -u "$REAL_USER" env HOME="$USER_HOME" REAL_USER="$REAL_USER" USER_HOME="$USER_HOME" \
+        bash "$SCRIPT_DIR/noctalia/updates-apply.sh" >>"$LOG" 2>&1 \
+        && log "-> plugin JoseloFlores/updates-debian aplicado" \
+        || log_warn "updates-apply.sh no completó (¿Noctalia sin arrancar?). Re-ejecuta tras el primer login: ~/.config/hypr/updates-apply.sh"
+fi
+
 # --- GTK oscuro base (los templates gtk3/gtk4 de Noctalia ponen los colores) ---
 # adw-gtk3 no está en repos Debian: Adwaita-dark + import noctalia.css es suficiente.
 for gver in 3.0 4.0; do

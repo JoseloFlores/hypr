@@ -1,0 +1,21 @@
+# =============================================================================
+#  local.conf.example — overrides locales de Hyprland
+#  70-dots copia este archivo a ~/.config/hypr/local.conf SOLO si no existe.
+#  hyprland.conf lo carga después de las variables y antes de los keybinds,
+#  así que lo que pongas aquí gana sobre los defaults del repo y sobre el
+#  ajuste que hace install.sh según tus elecciones del menú.
+# =============================================================================
+
+# --- Monitores (descomenta y ajusta con: hyprctl monitors) ---
+# monitor=DP-3, 1920x1080, 0x0, 1
+# monitor=eDP-1, 2560x1600, 160x1080, 1.6
+
+# --- Programas por defecto ---
+# $terminal = foot
+# $fileManager = nautilus
+# $browser = google-chrome-stable
+
+# --- Binds propios ---
+# $mainMod ya está definido por hyprland.conf antes de cargar este archivo.
+# Evita redefinir un atajo que ya exista en hyprland.conf.
+# bind = $mainMod, Z, exec, spotify

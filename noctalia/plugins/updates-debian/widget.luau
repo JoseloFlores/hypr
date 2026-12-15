@@ -1,9 +1,12 @@
--- jo/updates-debian:widget
--- Muestra el numero de actualizaciones .deb + flatpak.
--- Solo visible cuando hay actualizaciones. Clic = instalar en alacritty.
+--!nonstrict
+-- JoseloFlores/updates-debian:widget
+-- Muestra el numero de actualizaciones .deb (sistema + backports) + flatpak.
+-- Solo visible cuando hay actualizaciones. Click = abre el panel.
+-- Click derecho = re-chequeo manual.
 
 local checking = false
 local debCount = 0
+local backportsCount = 0
 local flatCount = 0
 local totalCount = 0
 local lastNotified = -1
@@ -20,13 +23,14 @@ local function render()
 	if totalCount > 0 then
 		barWidget.setVisible(true)
 		barWidget.setGlyph("cloud-download")
-		if cfg("show_count") then
+		if cfg("show_count") ~= false then
 			barWidget.setText(tostring(totalCount))
 		else
 			barWidget.setText("")
 		end
 		barWidget.setTooltip({
-			{ key = ".deb", value = tostring(debCount) },
+			{ key = "sistema", value = tostring(debCount) },
+			{ key = "backports", value = tostring(backportsCount) },
 			{ key = "flatpak", value = tostring(flatCount) },
 		})
 	else
@@ -37,23 +41,25 @@ local function render()
 end
 
 local function parseCounts(stdout)
-	-- Espera "DEB FLAT TOTAL", ej. "3 2 5". Robusto ante ruido.
-	local d, f, t = string.match(stdout or "", "(%d+)%s+(%d+)%s+(%d+)")
+	-- Espera "DEB BACKPORTS FLAT TOTAL", ej. "3 1 2 6".
+	local d, b, f, t = string.match(stdout or "", "(%d+)%s+(%d+)%s+(%d+)%s+(%d+)")
 	if d == nil then
 		return
 	end
 	debCount = tonumber(d) or 0
+	backportsCount = tonumber(b) or 0
 	flatCount = tonumber(f) or 0
 	totalCount = tonumber(t) or 0
-	if totalCount ~= debCount + flatCount then
-		totalCount = debCount + flatCount
+	local calc = debCount + backportsCount + flatCount
+	if totalCount ~= calc then
+		totalCount = calc
 	end
 	render()
-	if totalCount > 0 and cfg("notify_on_updates") and totalCount ~= lastNotified then
+	if totalCount > 0 and cfg("notify_on_updates") ~= false and totalCount ~= lastNotified then
 		lastNotified = totalCount
 		noctalia.notify(
 			noctalia.tr("notification.updates_available"),
-			".deb: " .. tostring(debCount) .. " / flatpak: " .. tostring(flatCount)
+			"sistema: " .. tostring(debCount) .. " / backports: " .. tostring(backportsCount) .. " / flatpak: " .. tostring(flatCount)
 		)
 	elseif totalCount == 0 then
 		lastNotified = 0
@@ -66,12 +72,9 @@ local function runCheck()
 	end
 	checking = true
 	local interval = cfg("interval_minutes") or 30
-	local includeFlat = cfg("include_flatpak")
-	local flatFlag = ""
-	if includeFlat == false then
-		flatFlag = " --no-flatpak"
-	end
-	local cmd = "bash '" .. checkScript() .. "'" .. flatFlag .. " " .. tostring(interval)
+	local noFlat = cfg("enable_flatpak") == false and " --no-flatpak" or ""
+	local noBp = cfg("enable_backports") == false and " --no-backports" or ""
+	local cmd = "bash '" .. checkScript() .. "'" .. noFlat .. noBp .. " " .. tostring(interval)
 	noctalia.runAsync(cmd, function(res)
 		checking = false
 		if res.exitCode == 0 then
@@ -82,12 +85,13 @@ local function runCheck()
 	end)
 end
 
--- Tick periodico. El chequeo real es barato (apt -s, sin sudo);
--- el intervalo configurable evita escanear de mas.
 local intervalMin = cfg("interval_minutes") or 30
 noctalia.setUpdateInterval(intervalMin * 60 * 1000)
 
--- Primer pintado: oculto hasta tener datos reales.
+-- show_count (widget-level setting, default true)
+local showCount = cfg("show_count")
+if showCount == nil then showCount = true end
+
 barWidget.setText("")
 barWidget.setVisible(false)
 runCheck()
@@ -97,25 +101,11 @@ function update()
 end
 
 function onClick()
-	local term = cfg("terminal") or "alacritty"
-	if not noctalia.commandExists(term) then
-		noctalia.notifyError(noctalia.tr("notification.no_terminal"))
-		return
-	end
-	local autoYes = cfg("auto_yes")
-	local yesFlag = ""
-	if autoYes == false then
-		yesFlag = " --no-yes"
-	end
-	local upgrade = (noctalia.pluginDir() or "") .. "/scripts/upgrade.sh"
-	local cmd = term .. " -e bash '" .. upgrade .. "'" .. yesFlag
-	if not noctalia.runAsync(cmd) then
-		noctalia.notifyError(noctalia.tr("notification.launch_failed"))
-	end
+	-- Abre el panel de actualizaciones del plugin
+	noctalia.msg("panel-toggle", "JoseloFlores/updates-debian:panel")
 end
 
 function onRightClick()
-	-- Re-chequeo manual.
 	checking = false
 	runCheck()
 end

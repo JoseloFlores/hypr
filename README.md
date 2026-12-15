@@ -48,6 +48,7 @@ hypr/
 │   ├── 50-fonts.sh / 60-greetd.sh / 70-dots.sh / 71-noctalia.sh
 │   └── 80-pam-portals.sh / 90-services.sh / 95-grub.sh / 99-final-check.sh
 ├── hyprland.conf            # tu escritorio: atajos, reglas, autostart
+├── local.conf.example       # overrides locales (monitor, apps); 70-dots lo siembra una vez
 ├── noctalia/                # theming y shell
 │   ├── bar-monitors.toml    # barra solo en la laptop (ajusta tu conector)
 │   ├── templates.toml       # paleta + templates + rotación de fondo
@@ -152,6 +153,21 @@ Detalles de `30-base` y de la fase de opcionales:
 - `imv`/`mpv` **no** los instala el instalador (usa el reproductor que prefieras).
 
 > Al entrar, verifica: `hyprland --verify-config` → `config ok` y `noctalia config validate` → `✓ Config is valid`.
+
+### Pasos manuales (fuera del instalador)
+
+El instalador no toca repos de terceros ni configura tu shell. Estos pasos quedan a tu cargo:
+
+| Tema | Cómo |
+|---|---|
+| zsh + oh-my-zsh + powerlevel10k | `sudo apt install zsh`, instalar OMZ/p10k, `chsh -s /usr/bin/zsh` y desplegar tu `.zshrc`/`.p10k.zsh` |
+| Google Chrome | repo o `.deb` oficial de Google; el menú solo ofrece `firefox-esr`/`chromium` |
+| Spotify | repo oficial de Spotify (`spotify-client`); el bind `SUPER+Z` lo espera |
+| GNOME Software + Flatpak | `sudo apt install flatpak gnome-software gnome-software-plugin-flatpak` y añadir el remoto `flathub` |
+| Wallpapers | copiar tu repo de fondos a `~/Imágenes/wallpapers/wallpaper/`; el instalador solo crea la carpeta |
+| Plugin de captura Noctalia | `~/.config/hypr/capture-apply.sh` registra `jo/capture`; el widget se configura en la GUI y hay que reconfigurarlo tras reinstalar |
+
+Para overrides locales de Hyprland (monitor, `$fileManager`, `$browser`, binds propios) edita `~/.config/hypr/local.conf`. `70-dots` lo crea desde `local.conf.example` solo si no existe, migra automáticamente los `monitor=`/`$terminal`/`$fileManager`/`$browser` que ya tuvieras y nunca lo sobrescribe.
 
 ### Desinstalar sin drama
 
