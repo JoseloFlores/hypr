@@ -1,15 +1,17 @@
-# Graph Report - hypr (copia 1)  (2026-12-02)
+# Graph Report - hypr  (2026-12-15)
 
 ## Corpus Check
-- cluster-only mode — file stats not available
+- 46 files · ~23,532 words
+- Verdict: corpus is large enough that graph structure adds value.
+- Unclassified: 16 file(s) not represented in the graph (top: .toml 4, (none) 3, .conf 3)
 
 ## Summary
-- 143 nodes · 177 edges · 38 communities (7 shown, 31 thin omitted)
-- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 1 edges (avg confidence: 0.55)
+- 161 nodes · 213 edges · 40 communities (11 shown, 29 thin omitted)
+- Extraction: 100% EXTRACTED · 0% INFERRED · 0% AMBIGUOUS · INFERRED: 1 edges (avg confidence: 0.5)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `132a5529`
+- Built from commit: `0ad6d087`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -46,43 +48,51 @@
 - preset.minimal.sh
 - screen_recorder.sh
 - uninstall-lite.sh
+- service.lua
+- panel.lua
 
 ## God Nodes (most connected - your core abstractions)
-1. `install.sh script` - 8 edges
-2. `runCheck()` - 6 edges
-3. `cfg()` - 5 edges
-4. `plugins-apply.sh script` - 5 edges
-5. `parseCounts()` - 4 edges
-6. `onIpc()` - 4 edges
-7. `apt_install_resilient()` - 4 edges
-8. `common_init()` - 4 edges
-9. `log_error()` - 4 edges
-10. `log_warn()` - 4 edges
+1. `install.sh script` - 9 edges
+2. `log_warn()` - 7 edges
+3. `doCheck()` - 6 edges
+4. `runCheck()` - 6 edges
+5. `install_optionals()` - 5 edges
+6. `doUpgrade()` - 5 edges
+7. `log_error()` - 5 edges
+8. `apt_install_resilient()` - 5 edges
+9. `apt_install_eatmydata()` - 5 edges
+10. `plugins-apply.sh script` - 5 edges
 
 ## Surprising Connections (you probably didn't know these)
+- `install.sh script` --calls--> `log_warn()`  [EXTRACTED]
+  install.sh → install-scripts/Global_functions.sh
+- `install_optionals()` --calls--> `apt_hypr_stack()`  [EXTRACTED]
+  install.sh → install-scripts/Global_functions.sh
 - `install_optionals()` --calls--> `apt_install_eatmydata()`  [EXTRACTED]
+  install.sh → install-scripts/Global_functions.sh
+- `install_optionals()` --calls--> `log_warn()`  [EXTRACTED]
   install.sh → install-scripts/Global_functions.sh
 
 ## Import Cycles
 - None detected.
 
-## Communities (38 total, 31 thin omitted)
+## Communities (40 total, 29 thin omitted)
 
 ### Community 0 - "Global_functions.sh"
-Cohesion: 0.19
-Nodes (11): apt_hypr_stack(), apt_install_eatmydata(), apt_install_resilient(), apt_update_resilient(), common_init(), detect_gpu(), detect_os(), detect_user() (+3 more)
+Cohesion: 0.21
+Nodes (12): install_optionals(), apt_hypr_stack(), apt_install_eatmydata(), apt_install_resilient(), apt_update_resilient(), common_init(), detect_gpu(), detect_os() (+4 more)
 
 ### Community 2 - "install.sh"
-Cohesion: 0.38
-Nodes (9): bootstrap_tools(), choose_optionals(), execute_script(), install_optionals(), PRESET_SKIPS, run_core(), install.sh script, sudo_keepalive() (+1 more)
+Cohesion: 0.42
+Nodes (8): bootstrap_tools(), choose_optionals(), execute_script(), PRESET_SKIPS, run_core(), install.sh script, sudo_keepalive(), usage()
 
 ### Community 3 - "service.luau"
 Cohesion: 0.28
 Nodes (4): cfg(), outputDirectory(), publishStatus(), setState()
 
 ### Community 4 - "updates-debian/widget.luau"
-Cohesion: 0.47
-Nodes (8): cfg(), checkScript(), onClick(), onRightClick(), parseCounts(), render(), runCheck(), update()
+Cohesion: 0.44
+Nodes (7): cfg(), checkScript(), onRightClick(), parseCounts(), render(), runCheck(), update()
 
 ### Community 5 - "capture/widget.luau"
 Cohesion: 0.48
@@ -96,17 +106,35 @@ Nodes (5): log(), log_ok(), log_warn(), run_as_user(), plugins-apply.sh script
 Cohesion: 0.40
 Nodes (4): GTK_A11Y, PATH, confirm_power.sh script, XDG_RUNTIME_DIR
 
+### Community 15 - "check-updates.sh"
+Cohesion: 0.83
+Nodes (3): count_backports(), count_deb(), check-updates.sh script
+
+### Community 31 - "upgrade.sh"
+Cohesion: 0.70
+Nodes (4): run_apt_backports(), run_apt_system(), run_flatpak(), upgrade.sh script
+
+### Community 38 - "service.lua"
+Cohesion: 0.54
+Nodes (6): cfg(), doCheck(), doUpgrade(), onCommand(), publish(), update()
+
+### Community 39 - "panel.lua"
+Cohesion: 0.60
+Nodes (3): applyStatus(), onCommand(), render()
+
 ## Knowledge Gaps
-- **4 isolated node(s):** `PRESET_SKIPS`, `GTK_A11Y`, `PATH`, `XDG_RUNTIME_DIR`
-  These have ≤1 connection - possible missing edges. (Counts symbols only; 58 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **31 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **4 isolated node(s):** `PRESET_SKIPS`, `PATH`, `XDG_RUNTIME_DIR`, `GTK_A11Y`
+  These have ≤1 connection - possible missing edges. (Counts symbols only; 57 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **29 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `apt_install_eatmydata()` connect `Global_functions.sh` to `install.sh`?**
-  _High betweenness centrality (0.001) - this node is a cross-community bridge._
-- **What connects `PRESET_SKIPS`, `GTK_A11Y`, `PATH` to the rest of the system?**
+- **Why does `install.sh script` connect `install.sh` to `Global_functions.sh`?**
+  _High betweenness centrality (0.002) - this node is a cross-community bridge._
+- **What connects `PRESET_SKIPS`, `PATH`, `XDG_RUNTIME_DIR` to the rest of the system?**
   _4 weakly-connected nodes found - possible missing edges._
-- **Why does `install_optionals()` connect `install.sh` to `Global_functions.sh`?**
+- **Why does `log_warn()` connect `Global_functions.sh` to `install.sh`?**
+  _High betweenness centrality (0.002) - this node is a cross-community bridge._
+- **Why does `install_optionals()` connect `Global_functions.sh` to `install.sh`?**
   _High betweenness centrality (0.001) - this node is a cross-community bridge._

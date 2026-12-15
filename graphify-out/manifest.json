@@ -1,278 +1,354 @@
 {
   "auto_timezone.sh": {
-    "mtime": 1796316493.6645143,
-    "seen": 1796661562.7286358,
+    "mtime": 1796669280.8776085,
+    "seen": 1797369781.502409,
     "ast_hash": "0efef4a2e3e4b446843d357e6d2c9dcc",
     "semantic_hash": "0efef4a2e3e4b446843d357e6d2c9dcc"
   },
   "bin/hypr-mgr": {
-    "mtime": 1796316017.9290195,
-    "seen": 1796661562.7286417,
+    "mtime": 1796669280.8776085,
+    "seen": 1797369781.5024152,
     "ast_hash": "e4051191c8cf54876e19a7b427c3d19c",
     "semantic_hash": "e4051191c8cf54876e19a7b427c3d19c"
   },
   "confirm_power.sh": {
-    "mtime": 1796316462.8968048,
-    "seen": 1796661562.7286444,
+    "mtime": 1796669280.8776085,
+    "seen": 1797369781.5024178,
     "ast_hash": "77cc8ff0cacb3aa0808f74bc0480760b",
     "semantic_hash": "77cc8ff0cacb3aa0808f74bc0480760b"
   },
   "dry-run-build.sh": {
-    "mtime": 1796315222.506452,
-    "seen": 1796661562.7286456,
+    "mtime": 1796669280.8776085,
+    "seen": 1797369781.5024195,
     "ast_hash": "8153dbcbe5bc8ea518a18dca9d355946",
     "semantic_hash": "8153dbcbe5bc8ea518a18dca9d355946"
   },
   "install-scripts/10-repos.sh": {
-    "mtime": 1791141232.2633665,
-    "seen": 1796219189.528021,
+    "mtime": 1796669280.8816087,
+    "seen": 1797369781.5024211,
     "ast_hash": "2225e1cd3f0278c8da9435cdbe1a0c05",
     "semantic_hash": "2225e1cd3f0278c8da9435cdbe1a0c05"
   },
   "install-scripts/20-drivers.sh": {
-    "mtime": 1790431197.1931386,
-    "seen": 1796219189.5280418,
+    "mtime": 1796669280.8816087,
+    "seen": 1797369781.5024226,
     "ast_hash": "e7224611d7bfa6bf29cf902e4db822ca",
     "semantic_hash": "e7224611d7bfa6bf29cf902e4db822ca"
   },
   "install-scripts/30-base.sh": {
-    "mtime": 1796662546.45869,
-    "seen": 1796662570.2485962,
+    "mtime": 1796669280.8816087,
+    "seen": 1797369781.502424,
     "ast_hash": "baeaf06958f00232bbf7c1dc82c8c9aa",
     "semantic_hash": "baeaf06958f00232bbf7c1dc82c8c9aa"
   },
   "install-scripts/40-hypr.sh": {
-    "mtime": 1790431197.1931386,
-    "seen": 1796219189.5280788,
+    "mtime": 1796669280.8816087,
+    "seen": 1797369781.5024252,
     "ast_hash": "b72edd392d1ed30a6c97acf5bd0a9939",
     "semantic_hash": "b72edd392d1ed30a6c97acf5bd0a9939"
   },
   "install-scripts/50-fonts.sh": {
-    "mtime": 1796315953.4056346,
-    "seen": 1796661562.7287462,
+    "mtime": 1796669280.8816087,
+    "seen": 1797369781.5024264,
     "ast_hash": "e7a47a5090fe65a245b142af4e93cfe4",
     "semantic_hash": "e7a47a5090fe65a245b142af4e93cfe4"
   },
   "install-scripts/60-greetd.sh": {
-    "mtime": 1796343103.3860934,
-    "seen": 1796661562.7287474,
+    "mtime": 1796669280.8816087,
+    "seen": 1797369781.5024276,
     "ast_hash": "2608c758583cf7b0d50674a37c0cde4c",
     "semantic_hash": "2608c758583cf7b0d50674a37c0cde4c"
   },
   "install-scripts/70-dots.sh": {
-    "mtime": 1796662560.394575,
-    "seen": 1796662570.2486467,
-    "ast_hash": "13bc0f4066c5d7368860bb7dbb45e0bf",
-    "semantic_hash": "13bc0f4066c5d7368860bb7dbb45e0bf"
+    "mtime": 1796676518.4055219,
+    "seen": 1797369781.502429,
+    "ast_hash": "d48f9d21b6ad917738f48f3e8d7e1c6a",
+    "semantic_hash": ""
   },
   "install-scripts/71-noctalia.sh": {
-    "mtime": 1796662515.3709462,
-    "seen": 1796662570.248648,
-    "ast_hash": "cab491fb0c5d8e645675f2f7437146bd",
-    "semantic_hash": "cab491fb0c5d8e645675f2f7437146bd"
+    "mtime": 1797340241.6924067,
+    "seen": 1797369781.5024304,
+    "ast_hash": "36b7c517861f34ab13db11cbd1f80300",
+    "semantic_hash": ""
   },
   "install-scripts/80-pam-portals.sh": {
-    "mtime": 1796315167.611072,
-    "seen": 1796661562.7287686,
+    "mtime": 1796669280.8816087,
+    "seen": 1797369781.5024314,
     "ast_hash": "a1bebd43f33400e80fe9693af537b2c9",
     "semantic_hash": "a1bebd43f33400e80fe9693af537b2c9"
   },
   "install-scripts/90-services.sh": {
-    "mtime": 1796315930.8698502,
-    "seen": 1796661562.7287695,
+    "mtime": 1796669280.8816087,
+    "seen": 1797369781.5024328,
     "ast_hash": "f04a7e9467d72ec2b260a13380481828",
     "semantic_hash": "f04a7e9467d72ec2b260a13380481828"
   },
   "install-scripts/95-grub.sh": {
-    "mtime": 1790431197.1931386,
-    "seen": 1796219189.5282016,
+    "mtime": 1796669280.8816087,
+    "seen": 1797369781.5024338,
     "ast_hash": "32bd366b562939ef5cca513d62aaacaf",
     "semantic_hash": "32bd366b562939ef5cca513d62aaacaf"
   },
   "install-scripts/99-final-check.sh": {
-    "mtime": 1796662587.7383497,
-    "seen": 1796662595.2940218,
+    "mtime": 1796669280.8816087,
+    "seen": 1797369781.5024347,
     "ast_hash": "8f88e6cb864292e7b7e32eff4955eb97",
     "semantic_hash": "8f88e6cb864292e7b7e32eff4955eb97"
   },
   "install-scripts/Global_functions.sh": {
-    "mtime": 1796662354.5242727,
-    "seen": 1796662570.2487159,
+    "mtime": 1796669280.8816087,
+    "seen": 1797369781.5024362,
     "ast_hash": "2b1a30778a8c1a527b0d53ffbceea1e5",
     "semantic_hash": "2b1a30778a8c1a527b0d53ffbceea1e5"
   },
   "install.sh": {
-    "mtime": 1796662366.1921763,
-    "seen": 1796662570.248717,
-    "ast_hash": "4054b77083901d2299ba47325ebceb2b",
-    "semantic_hash": "4054b77083901d2299ba47325ebceb2b"
+    "mtime": 1796676367.7421947,
+    "seen": 1797369781.5024374,
+    "ast_hash": "01f6ce1e689708fb06e3014a141fd14a",
+    "semantic_hash": ""
   },
   "noctalia/capture-apply.sh": {
-    "mtime": 1796662515.3709462,
-    "seen": 1796662570.248718,
+    "mtime": 1796669280.8816087,
+    "seen": 1797369781.5024383,
     "ast_hash": "6ea9ad16adea53bf74b2b457ab75b952",
     "semantic_hash": "6ea9ad16adea53bf74b2b457ab75b952"
   },
   "noctalia/greeter-sync-apply.sh": {
-    "mtime": 1791141276.9047391,
-    "seen": 1796219189.5282898,
+    "mtime": 1796669280.8816087,
+    "seen": 1797369781.5024395,
     "ast_hash": "f59a8cfc28f5e8a8430f8240559dd4ca",
     "semantic_hash": "f59a8cfc28f5e8a8430f8240559dd4ca"
   },
   "noctalia/hooks/foot-apply.sh": {
-    "mtime": 1790431197.1931386,
-    "seen": 1796219189.528308,
+    "mtime": 1796669280.8816087,
+    "seen": 1797369781.5024405,
     "ast_hash": "d8fdd63f9f2b0d9c94116a3e835f4c8c",
     "semantic_hash": "d8fdd63f9f2b0d9c94116a3e835f4c8c"
   },
   "noctalia/hooks/sync-lock-wallpaper.sh": {
-    "mtime": 1790431197.1931386,
-    "seen": 1796219189.5283296,
+    "mtime": 1796669280.8816087,
+    "seen": 1797369781.5024414,
     "ast_hash": "f55455603f5d5a6d735424a6daa62008",
     "semantic_hash": "f55455603f5d5a6d735424a6daa62008"
   },
   "noctalia/plugins-apply.sh": {
-    "mtime": 1796316420.4532056,
-    "seen": 1796661562.7288668,
+    "mtime": 1796669280.8816087,
+    "seen": 1797369781.502443,
     "ast_hash": "95a3341ace090209e9f0900d2ef566b0",
     "semantic_hash": "95a3341ace090209e9f0900d2ef566b0"
   },
   "noctalia/plugins/capture/service.luau": {
-    "mtime": 1790539414.2187333,
-    "seen": 1796219189.5283682,
+    "mtime": 1796669280.8816087,
+    "seen": 1797369781.5024443,
     "ast_hash": "4a8aed87c47d90a493ac1b65f8e6bf34",
     "semantic_hash": "4a8aed87c47d90a493ac1b65f8e6bf34"
   },
   "noctalia/plugins/capture/translations/en.json": {
-    "mtime": 1790539422.8186238,
-    "seen": 1796219189.528401,
+    "mtime": 1796669280.8816087,
+    "seen": 1797369781.5024455,
     "ast_hash": "776f93f4f0babeb42190e5bbd1adae66",
     "semantic_hash": "776f93f4f0babeb42190e5bbd1adae66",
     "ast_empty": true
   },
   "noctalia/plugins/capture/translations/es.json": {
-    "mtime": 1790539428.1025565,
-    "seen": 1796219189.5284023,
+    "mtime": 1796669280.8816087,
+    "seen": 1797369781.5024474,
     "ast_hash": "c5458decdc7c2cb32f52e0a74b1d224f",
     "semantic_hash": "c5458decdc7c2cb32f52e0a74b1d224f",
     "ast_empty": true
   },
   "noctalia/plugins/capture/widget.luau": {
-    "mtime": 1790539419.0946712,
-    "seen": 1796219189.5284038,
+    "mtime": 1796669280.8816087,
+    "seen": 1797369781.5024488,
     "ast_hash": "02573b4294c1132f781d690df3618787",
     "semantic_hash": "02573b4294c1132f781d690df3618787"
   },
   "noctalia/plugins/updates-debian/scripts/check-updates.sh": {
-    "mtime": 1790516888.851353,
-    "seen": 1796219189.5284247,
-    "ast_hash": "0ef4ecf8fa789391803a359ace94e484",
-    "semantic_hash": "0ef4ecf8fa789391803a359ace94e484"
+    "mtime": 1797366349.2636204,
+    "seen": 1797369781.5024524,
+    "ast_hash": "51276f5225600d283bbce60b613c7290",
+    "semantic_hash": ""
   },
   "noctalia/plugins/updates-debian/scripts/upgrade.sh": {
-    "mtime": 1790516789.2003767,
-    "seen": 1796219189.528449,
-    "ast_hash": "f483625ae7507590b6bca09ab4ed6b05",
-    "semantic_hash": "f483625ae7507590b6bca09ab4ed6b05"
+    "mtime": 1797340163.124441,
+    "seen": 1797369781.5024538,
+    "ast_hash": "26ec334a390d872e2eede1dea20926c2",
+    "semantic_hash": ""
   },
   "noctalia/plugins/updates-debian/translations/en.json": {
-    "mtime": 1790516800.072268,
-    "seen": 1796219189.528472,
-    "ast_hash": "ef4d9e72ea617c38436e3995173cab88",
-    "semantic_hash": "ef4d9e72ea617c38436e3995173cab88",
-    "ast_empty": true
+    "mtime": 1797340218.304415,
+    "seen": 1797369781.5024567,
+    "ast_hash": "e3dc2704c278c59aec3675177af30003",
+    "semantic_hash": ""
   },
   "noctalia/plugins/updates-debian/translations/es.json": {
-    "mtime": 1790516800.072268,
-    "seen": 1796219189.5284734,
-    "ast_hash": "4b2dded04e286c9c81599a523a36ea8a",
-    "semantic_hash": "4b2dded04e286c9c81599a523a36ea8a",
-    "ast_empty": true
+    "mtime": 1797340218.304415,
+    "seen": 1797369781.5024579,
+    "ast_hash": "d751c9e47bfcfb3ce51aecb4679bd879",
+    "semantic_hash": ""
   },
   "noctalia/plugins/updates-debian/widget.luau": {
-    "mtime": 1790516772.6445425,
-    "seen": 1796219189.5284743,
-    "ast_hash": "85791e505155c4fe5833afd1b239462a",
-    "semantic_hash": "85791e505155c4fe5833afd1b239462a"
+    "mtime": 1797340163.124441,
+    "seen": 1797369781.502459,
+    "ast_hash": "b4bda9168715c9e93f98c0333db85586",
+    "semantic_hash": ""
   },
   "noctalia/templates/matugen-template.lua": {
-    "mtime": 1790431197.1931386,
-    "seen": 1796219189.528495,
+    "mtime": 1796669280.8816087,
+    "seen": 1797369781.5024605,
     "ast_hash": "4e452c67ef84b1af4f84f2407e82dc2e",
     "semantic_hash": "4e452c67ef84b1af4f84f2407e82dc2e"
   },
   "noctalia/templates/wlogout.css": {
-    "mtime": 1790431197.1931386,
-    "seen": 1796219189.528515,
+    "mtime": 1796669280.8816087,
+    "seen": 1797369781.5024617,
     "ast_hash": "db3ae1e23957e6413bc48c5df1a7245b",
     "semantic_hash": "db3ae1e23957e6413bc48c5df1a7245b",
     "ast_empty": true
   },
   "noctalia/updates-apply.sh": {
-    "mtime": 1796662521.3948965,
-    "seen": 1796662570.249024,
-    "ast_hash": "b95b99d7f547f26a90c808755d536d3d",
-    "semantic_hash": "b95b99d7f547f26a90c808755d536d3d"
+    "mtime": 1797342262.4673464,
+    "seen": 1797369781.5024633,
+    "ast_hash": "27ce60d866f03898db9d4667ed1b616a",
+    "semantic_hash": ""
   },
   "nvim/init.lua": {
-    "mtime": 1796073035.1323032,
-    "seen": 1796219189.528534,
+    "mtime": 1796669280.8816087,
+    "seen": 1797369781.5024643,
     "ast_hash": "529b5e81fe865bd2932cee4186dfbd9a",
     "semantic_hash": "529b5e81fe865bd2932cee4186dfbd9a"
   },
   "nvim/lazy-lock.json": {
-    "mtime": 1790431197.1931386,
-    "seen": 1796219189.5285523,
+    "mtime": 1796669280.8816087,
+    "seen": 1797369781.5024655,
     "ast_hash": "6fba8bb433457c5404246cb29117add3",
     "semantic_hash": "6fba8bb433457c5404246cb29117add3",
     "ast_empty": true
   },
   "nvim/lua/plugins/neotest.lua": {
-    "mtime": 1790431197.1931386,
-    "seen": 1796219189.5285535,
+    "mtime": 1796669280.8816087,
+    "seen": 1797369781.502467,
     "ast_hash": "bd544d11f7d7f84565055dde815d0865",
     "semantic_hash": "bd544d11f7d7f84565055dde815d0865"
   },
   "nvim/lua/plugins/themes.lua": {
-    "mtime": 1790431197.1931386,
-    "seen": 1796219189.5285757,
+    "mtime": 1796669280.8816087,
+    "seen": 1797369781.502468,
     "ast_hash": "afd485939b41ef8b11d3b6dac6fb5295",
     "semantic_hash": "afd485939b41ef8b11d3b6dac6fb5295"
   },
   "nvim/lua/plugins/tools.lua": {
-    "mtime": 1790431197.1931386,
-    "seen": 1796219189.5285964,
+    "mtime": 1796669280.8816087,
+    "seen": 1797369781.5024693,
     "ast_hash": "e0507fd14ee34b45ded35be5f724bc7d",
     "semantic_hash": "e0507fd14ee34b45ded35be5f724bc7d"
   },
   "preset.example.sh": {
-    "mtime": 1791141220.3550007,
-    "seen": 1796219189.5286162,
-    "ast_hash": "69b221e5e8eccd580f1c7682b529e77e",
-    "semantic_hash": "69b221e5e8eccd580f1c7682b529e77e"
+    "mtime": 1796676346.2303529,
+    "seen": 1797369781.5024705,
+    "ast_hash": "86ebe2da45bef57fafce0050c2794eca",
+    "semantic_hash": ""
   },
   "preset.minimal.sh": {
-    "mtime": 1791141220.3550007,
-    "seen": 1796219189.5286314,
+    "mtime": 1796669280.8816087,
+    "seen": 1797369781.5024717,
     "ast_hash": "be3d53602a31e5d0955bfc4ef878d8bf",
     "semantic_hash": "be3d53602a31e5d0955bfc4ef878d8bf"
   },
   "screen_recorder.sh": {
-    "mtime": 1796316481.5766284,
-    "seen": 1796661562.72928,
+    "mtime": 1796669280.953609,
+    "seen": 1797369781.5024729,
     "ast_hash": "04d4529aa800908b02544ea7733d89f7",
     "semantic_hash": "04d4529aa800908b02544ea7733d89f7"
   },
   "uninstall-lite.sh": {
-    "mtime": 1796316448.2009437,
-    "seen": 1796661562.729281,
+    "mtime": 1796669280.953609,
+    "seen": 1797369781.502474,
     "ast_hash": "41bfdd7588e909468b241f5cd3f6cde9",
     "semantic_hash": "41bfdd7588e909468b241f5cd3f6cde9"
   },
   "preview.mp4": {
-    "mtime": 1790431197.2731404,
-    "seen": 1796219189.5286877,
+    "mtime": 1796669280.953609,
+    "seen": 1797369781.5024948,
     "ast_hash": "d6a2d647a050309fac7b59c30c67f941",
     "semantic_hash": "d6a2d647a050309fac7b59c30c67f941"
+  },
+  "noctalia/plugins/updates-debian/panel.lua": {
+    "mtime": 1797340201.636422,
+    "seen": 1797369781.502451,
+    "ast_hash": "e6f714495818f3ac4a3199a7b8ef6d9c",
+    "semantic_hash": ""
+  },
+  "noctalia/plugins/updates-debian/service.lua": {
+    "mtime": 1797340201.636422,
+    "seen": 1797369781.502455,
+    "ast_hash": "e15e9f0d821112691de7ba1562b7bb7f",
+    "semantic_hash": ""
+  },
+  "AGENTS.md": {
+    "mtime": 1796676441.4697762,
+    "seen": 1797369781.5024753,
+    "ast_hash": "62bfbaabaf0a3a97acf65b6ab0aad9a7",
+    "semantic_hash": ""
+  },
+  "NOCTALIA_COMANDOS.md": {
+    "mtime": 1796669280.8776085,
+    "seen": 1797369781.5024762,
+    "ast_hash": "42e2f7ab5425d41bf46ad3a5ed071a63",
+    "semantic_hash": ""
+  },
+  "README.md": {
+    "mtime": 1796676441.4697762,
+    "seen": 1797369781.5024774,
+    "ast_hash": "cac935d79b777b7b4bec17908888fc11",
+    "semantic_hash": ""
+  },
+  "noctalia/plugins/updates-debian/README.md": {
+    "mtime": 1797342476.4062347,
+    "seen": 1797369781.5024784,
+    "ast_hash": "abb6ddc26cc52c74cc7bd29f3c19947a",
+    "semantic_hash": ""
+  },
+  "preview.png": {
+    "mtime": 1796669280.953609,
+    "seen": 1797369781.5024793,
+    "ast_hash": "ed316940d52485692d0749761527fdb3",
+    "semantic_hash": ""
+  },
+  "wlogout/icons/hibernate.png": {
+    "mtime": 1796669280.953609,
+    "seen": 1797369781.502487,
+    "ast_hash": "5b039da768344b426cd3cf4ff2c6bd39",
+    "semantic_hash": ""
+  },
+  "wlogout/icons/lock.png": {
+    "mtime": 1796669280.953609,
+    "seen": 1797369781.5024889,
+    "ast_hash": "4e6fa6040cab8000d61fc90654e36d14",
+    "semantic_hash": ""
+  },
+  "wlogout/icons/logout.png": {
+    "mtime": 1796669280.953609,
+    "seen": 1797369781.5024903,
+    "ast_hash": "7f26e7b29cfc13673fc83d1c76d033cc",
+    "semantic_hash": ""
+  },
+  "wlogout/icons/reboot.png": {
+    "mtime": 1796669280.953609,
+    "seen": 1797369781.5024912,
+    "ast_hash": "d1facdbf54a13f58fc5c276b3b0cf733",
+    "semantic_hash": ""
+  },
+  "wlogout/icons/shutdown.png": {
+    "mtime": 1796669280.953609,
+    "seen": 1797369781.5024924,
+    "ast_hash": "37456e871264f114bff17ac8fd9408cf",
+    "semantic_hash": ""
+  },
+  "wlogout/icons/suspend.png": {
+    "mtime": 1796669280.953609,
+    "seen": 1797369781.5024934,
+    "ast_hash": "db56619630373395dc4b04eb1b22cb98",
+    "semantic_hash": ""
   }
 }
