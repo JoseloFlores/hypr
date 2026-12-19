@@ -21,7 +21,7 @@ REAL_USER="${REAL_USER:-$(logname 2>/dev/null || echo "$USER")}"
 USER_HOME="${USER_HOME:-$(getent passwd "$REAL_USER" | cut -d: -f6)}"
 [ -z "$USER_HOME" ] || [ ! -d "$USER_HOME" ] && USER_HOME="$HOME"
 
-PLUGIN_ID="JoseloFlores/updates-debian"
+PLUGIN_ID="joseloflores/updates-debian"
 SETTINGS="$USER_HOME/.local/state/noctalia/settings.toml"
 DEST="$USER_HOME/.local/share/noctalia/plugins/updates-debian"
 
@@ -66,7 +66,7 @@ import re, sys
 path = sys.argv[1]
 src = open(path, encoding="utf-8").read()
 orig = src
-pid = "JoseloFlores/updates-debian"
+pid = "joseloflores/updates-debian"
 
 m = re.search(r'(?m)^\[plugins\]\s*$', src)
 if m:
@@ -88,7 +88,7 @@ else:
     print("created [plugins]")
 
 if not re.search(r'(?m)^\[widget\.updates\]', src):
-    src += '\n[widget.updates]\ntype = "JoseloFlores/updates-debian:updates"\n'
+    src += '\n[widget.updates]\ntype = "joseloflores/updates-debian:updates"\n'
     print("added [widget.updates]")
 else:
     print("[widget.updates] exists")

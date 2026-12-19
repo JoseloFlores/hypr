@@ -1,20 +1,38 @@
 #!/bin/bash
-# upgrade.sh — corre DENTRO de una terminal (alacritty -e bash upgrade.sh).
-# Pide la contraseña con sudo, instala .deb (sistema + backports) + flatpak y sale.
-# Uso: upgrade.sh [--no-yes] [--no-backports] [--no-flatpak] [system|backports|flatpak|all]
+# upgrade.sh — runs inside a terminal. Asks for the sudo password and installs
+# .deb (system + backports) and Flatpak updates.
+# Usage: upgrade.sh [system|backports|flatpak|all] [--no-yes] [--no-system]
+#                   [--no-backports] [--no-flatpak] [--suite <suite>]
 set -u
 
 AUTO_YES=1
+NO_SYSTEM=0
 NO_BACKPORTS=0
 NO_FLATPAK=0
+SUITE="trixie-backports"
 TARGET="all"
-for arg in "$@"; do
-    [ "$arg" = "--no-yes" ] && AUTO_YES=0
-    [ "$arg" = "--no-backports" ] && NO_BACKPORTS=1
-    [ "$arg" = "--no-flatpak" ] && NO_FLATPAK=1
-    case "$arg" in
-        system|backports|flatpak|all) TARGET="$arg" ;;
+
+while [ "$#" -gt 0 ]; do
+    case "$1" in
+        system|backports|flatpak|all) TARGET="$1" ;;
+        --no-yes) AUTO_YES=0 ;;
+        --no-system) NO_SYSTEM=1 ;;
+        --no-backports) NO_BACKPORTS=1 ;;
+        --no-flatpak) NO_FLATPAK=1 ;;
+        --suite)
+            if [ "$#" -ge 2 ]; then
+                SUITE="$2"
+                shift
+            fi
+            ;;
+        --term)
+            # Legacy flag from older plugin versions; terminal handling is done by Noctalia.
+            if [ "$#" -ge 2 ]; then
+                shift
+            fi
+            ;;
     esac
+    shift
 done
 
 APT_FLAGS=()
@@ -24,23 +42,21 @@ if [ "$AUTO_YES" = "1" ]; then
     FLAT_FLAGS+=(-y)
 fi
 
-LOG="$HOME/.cache/noctalia/updates-last.log"
-mkdir -p "$(dirname "$LOG")"
-exec > >(tee -a "$LOG") 2>&1
-
-echo "=== Actualizaciones $(date '+%F %T') ==="
+# Keep stdout/stderr attached to the terminal: redirecting them through a pipe
+# can break interactive prompts under sudo's use_pty.
+echo "=== Updates $(date '+%F %T') ==="
 echo "Target: $TARGET"
 
 RC=0
 
 run_apt_system() {
-    echo "--- APT sistema ---"
-    sudo apt update && sudo apt upgrade "${APT_FLAGS[@]}" || RC=1
+    echo "--- APT system ---"
+    sudo apt-get update && sudo apt-get -o Dpkg::Use-Pty=0 upgrade "${APT_FLAGS[@]}" || RC=1
 }
 
 run_apt_backports() {
-    echo "--- APT backports ---"
-    sudo apt -t trixie-backports upgrade "${APT_FLAGS[@]}" || RC=1
+    echo "--- APT backports ($SUITE) ---"
+    sudo apt-get -o Dpkg::Use-Pty=0 -t "$SUITE" upgrade "${APT_FLAGS[@]}" || RC=1
 }
 
 run_flatpak() {
@@ -50,16 +66,30 @@ run_flatpak() {
 
 case "$TARGET" in
     system)
-        run_apt_system
+        if [ "$NO_SYSTEM" = "0" ]; then
+            run_apt_system
+        else
+            echo "System updates are disabled in settings."
+        fi
         ;;
     backports)
-        run_apt_backports
+        if [ "$NO_BACKPORTS" = "0" ]; then
+            run_apt_backports
+        else
+            echo "Backports are disabled in settings."
+        fi
         ;;
     flatpak)
-        run_flatpak
+        if [ "$NO_FLATPAK" = "0" ]; then
+            run_flatpak
+        else
+            echo "Flatpak is disabled in settings."
+        fi
         ;;
     all)
-        run_apt_system
+        if [ "$NO_SYSTEM" = "0" ]; then
+            run_apt_system
+        fi
         if [ "$NO_BACKPORTS" = "0" ]; then
             run_apt_backports
         fi
@@ -71,11 +101,11 @@ esac
 
 echo
 if [ "$RC" = "0" ]; then
-    echo "Sistema al dia."
-    notify-send "Actualizaciones" "Sistema al dia." 2>/dev/null || true
+    echo "System is up to date."
+    notify-send "Updates" "System is up to date." 2>/dev/null || true
 else
-    echo "Termino con errores (codigo $RC). Revisa arriba."
-    notify-send "Actualizaciones" "Termino con errores, revisa la terminal." 2>/dev/null || true
+    echo "Finished with errors (code $RC). Check the output above."
+    notify-send "Updates" "Finished with errors, check the terminal." 2>/dev/null || true
     sleep 8
 fi
 
